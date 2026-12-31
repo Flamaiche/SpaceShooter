@@ -75,7 +75,8 @@ public class Editor {
             () -> org.lwjgl.glfw.GLFW.glfwSetWindowShouldClose(window, true));
         editorUI.setFilterCallback(this::applyFilterSettings);
         ctx.ui = editorUI;
-        editorUI.layerPanel.bind(ctx.layers, this::onLayersChanged);
+        editorUI.layerPanel.bind(ctx.layers, this::onLayersChanged,
+            () -> ctx.undoredo.snapshot(ctx.layers), this::onLayerAction);
 
         faceUtils = new FaceUtils();
         edge = new EdgeAction(ctx, faceUtils);
@@ -137,6 +138,53 @@ public class Editor {
         editorUI.setActiveMode(-1);
         editorUI.entityList.setData(ctx.renderer.getShapeData());
         editorUI.origin.resetOffsets();
+    }
+
+    private markershape.editor.layer.Layer layerClipboard;
+
+    /** Handles extra layer-panel operations (merge, copy, paste, step translation). */
+    private void onLayerAction(String action) {
+        int idx = ctx.layers.activeIndex();
+        if ("copy".equals(action)) {
+            layerClipboard = ctx.layers.active().copy(ctx.layers.active().id, ctx.layers.active().name);
+            editorUI.layerPanel.setHasClipboard(true);
+            return;
+        }
+        if ("paste".equals(action)) {
+            if (layerClipboard == null) return;
+            ctx.undoredo.snapshot(ctx.layers);
+            markershape.editor.layer.Layer pasted = layerClipboard.copy(
+                ctx.layers.layers().stream().mapToInt(l -> l.id).max().orElse(0) + 1,
+                layerClipboard.name + " collé");
+            ctx.layers.addLayer(pasted.name, pasted.data);
+            markershape.editor.layer.Layer added = ctx.layers.active();
+            added.visible = pasted.visible;
+            added.locked = pasted.locked;
+            for (markershape.editor.layer.ConstructionLine cl : pasted.constructionLines) {
+                added.constructionLines.add(cl.copy());
+            }
+            onLayersChanged();
+            return;
+        }
+        if ("merge".equals(action)) {
+            if (ctx.layers.size() <= 1) return;
+            int target = idx > 0 ? idx - 1 : 1;
+            int source = idx > 0 ? idx : 0;
+            ctx.undoredo.snapshot(ctx.layers);
+            ctx.layers.merge(source, target);
+            onLayersChanged();
+            return;
+        }
+        if ("translate".equals(action)) {
+            ctx.undoredo.snapshot(ctx.layers);
+            float step = editorUI.getGridStep();
+            int m = ctx.axisMask & 7;
+            float dx = (m == 0 || m == 7 || (m & 1) != 0) ? step : 0f;
+            float dy = (m == 0 || m == 7 || (m & 2) != 0) ? step : 0f;
+            float dz = (m == 0 || m == 7 || (m & 4) != 0) ? step : 0f;
+            ctx.layers.translate(idx, dx, dy, dz);
+            onLayersChanged();
+        }
     }
 
     /** Applies the current UI filter and slider values to the rendered shape. */

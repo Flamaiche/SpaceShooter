@@ -19,16 +19,25 @@ public final class LayerPanel extends Panel {
 
     private LayerStack stack;
     private Runnable onChange;
+    private Runnable onBeforeChange;
+    private java.util.function.Consumer<String> onAction;
+    private boolean hasClipboard;
     private float x0, y0;
 
     /** Creates the layer panel. */
     public LayerPanel(UIResources res) { super(res); }
 
-    /** Binds the layer stack and change callback (called on any mutation). */
-    public void bind(LayerStack stack, Runnable onChange) {
+    /** Binds the layer stack, pre-mutation snapshot, post-mutation sync and extra action callback. */
+    public void bind(LayerStack stack, Runnable onChange, Runnable onBeforeChange,
+                     java.util.function.Consumer<String> onAction) {
         this.stack = stack;
         this.onChange = onChange;
+        this.onBeforeChange = onBeforeChange;
+        this.onAction = onAction;
     }
+
+    /** Sets whether a layer clipboard is available (for the Paste button hint). */
+    public void setHasClipboard(boolean v) { hasClipboard = v; }
 
     /** Caps the number of visible rows to fit the given available height. */
     public void setAvailableHeight(float avail) {
@@ -44,7 +53,7 @@ public final class LayerPanel extends Panel {
         this.x = px;
         this.y = py;
         this.w = 260f;
-        this.h = 26f + Math.min(maxVisible, stack == null ? 0 : stack.size()) * ROW_H + 66f;
+        this.h = 26f + Math.min(maxVisible, stack == null ? 0 : stack.size()) * ROW_H + 96f;
     }
 
     /** @return the top Y of the given visible row. */
@@ -68,26 +77,35 @@ public final class LayerPanel extends Panel {
         }
         float actionsY = 26f + Math.min(maxVisible, stack.size()) * ROW_H;
         if (ly >= actionsY) {
-            if (mx >= x0 + 8 && mx <= x0 + 62) { add(); return true; }
-            if (mx >= x0 + 66 && mx <= x0 + 120) { remove(); return true; }
-            if (mx >= x0 + 124 && mx <= x0 + 182) { duplicate(); return true; }
-            if (mx >= x0 + 186 && mx <= x0 + 252) { renameActive(); return true; }
+            float ay = actionsY + 8f;
+            if (my >= y0 + ay && my <= y0 + ay + 18) {
+                if (mx >= x0 + 8 && mx <= x0 + 62) { add(); return true; }
+                if (mx >= x0 + 66 && mx <= x0 + 120) { remove(); return true; }
+                if (mx >= x0 + 124 && mx <= x0 + 182) { duplicate(); return true; }
+                if (mx >= x0 + 186 && mx <= x0 + 252) { renameActive(); return true; }
+            }
+            if (my >= y0 + ay + 26 && my <= y0 + ay + 44 && onAction != null) {
+                if (mx >= x0 + 8 && mx <= x0 + 62) { onAction.accept("merge"); return true; }
+                if (mx >= x0 + 66 && mx <= x0 + 120) { onAction.accept("copy"); return true; }
+                if (mx >= x0 + 124 && mx <= x0 + 182) { onAction.accept("paste"); return true; }
+                if (mx >= x0 + 186 && mx <= x0 + 252) { onAction.accept("translate"); return true; }
+            }
         }
         return false;
     }
 
     private boolean actionClick(float mx, float ly, Layer rowLayer, int row) {
         if (mx >= x0 + COL_VIS && mx <= x0 + COL_LOCK && row >= 0) {
-            stack.toggleVisible(row); notifyChange(); return true;
+            beforeChange(); stack.toggleVisible(row); notifyChange(); return true;
         }
         if (mx >= x0 + COL_LOCK && mx <= x0 + COL_NAME && row >= 0) {
-            stack.toggleLocked(row); notifyChange(); return true;
+            beforeChange(); stack.toggleLocked(row); notifyChange(); return true;
         }
         if (mx >= x0 + COL_UP && mx <= x0 + COL_DOWN && row >= 0) {
-            stack.move(row, -1); setPosition(x0, y0); notifyChange(); return true;
+            beforeChange(); stack.move(row, -1); setPosition(x0, y0); notifyChange(); return true;
         }
         if (mx >= x0 + COL_DOWN && mx <= x0 + COL_DOWN + 16 && row >= 0) {
-            stack.move(row, 1); setPosition(x0, y0); notifyChange(); return true;
+            beforeChange(); stack.move(row, 1); setPosition(x0, y0); notifyChange(); return true;
         }
         if (row >= 0) {
             stack.setActive(row); notifyChange(); return true;
@@ -97,20 +115,21 @@ public final class LayerPanel extends Panel {
 
     /** Adds a new empty layer. */
     public void add() {
-        stack.addLayer(); setPosition(x0, y0); notifyChange();
+        beforeChange(); stack.addLayer(); setPosition(x0, y0); notifyChange();
     }
     /** Removes the active layer (keeps at least one). */
     public void remove() {
-        stack.remove(stack.activeIndex()); setPosition(x0, y0); notifyChange();
+        beforeChange(); stack.remove(stack.activeIndex()); setPosition(x0, y0); notifyChange();
     }
     /** Duplicates the active layer. */
     public void duplicate() {
-        stack.duplicate(stack.activeIndex()); setPosition(x0, y0); notifyChange();
+        beforeChange(); stack.duplicate(stack.activeIndex()); setPosition(x0, y0); notifyChange();
     }
     /** Renames the active layer to a default incremental name (edit field via overlay not yet wired). */
     public void renameActive() {
         Layer a = stack.active();
         if (a == null) return;
+        beforeChange();
         String base = a.name.replaceAll(" \\(\\d+\\)$", "");
         int n = 2;
         String candidate;
@@ -125,6 +144,7 @@ public final class LayerPanel extends Panel {
         return false;
     }
 
+    private void beforeChange() { if (onBeforeChange != null) onBeforeChange.run(); }
     private void notifyChange() { if (onChange != null) onChange.run(); }
 
     @Override
@@ -164,5 +184,10 @@ public final class LayerPanel extends Panel {
         res.drawText("[Ren] Nom", x0 + 186, ay, 1.0f, tr, tg, tb);
         res.drawText("Clic=actif  O=voir  #=verrou", x0 + 8, ay + 22, 0.85f,
             tr * 0.75f, tg * 0.75f, tb * 0.75f);
+        res.drawText("[Fus] Fusion", x0 + 8, ay + 34, 1.0f, tr, tg, tb);
+        res.drawText("[Cp] Copier", x0 + 66, ay + 34, 1.0f, tr, tg, tb);
+        res.drawText(hasClipboard ? "[Co] Coller" : "[Co] --", x0 + 124, ay + 34, 1.0f,
+            hasClipboard ? tr : tr * 0.5f, hasClipboard ? tg : tg * 0.5f, hasClipboard ? tb : tb * 0.5f);
+        res.drawText("[->] Pas", x0 + 186, ay + 34, 1.0f, tr, tg, tb);
     }
 }
