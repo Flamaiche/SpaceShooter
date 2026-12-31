@@ -24,13 +24,13 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 
 ## Ticket 3 — Layers (cœur)
 **But** : workflow Blender (pièce par pièce, non destructif).
-- [ ] Modèle layer (id, nom, visible, locked, ordre). Compat: fichier sans layers => layer 0.
-- [ ] Seul layer actif éditable (sélection/création/modif/suppression limités).
-- [ ] UI layer list (gauche/droite): ajouter, supprimer, renommer, monter/descendre, dupliquer, cacher/verrouiller, actif.
-- [ ] Contenu enregistré. Visibilité fantôme seulement dans le layer précis (comportement validé par le code: non-actif non éditable; rendu ghost selon règle décidée).
+- [x] Modèle layer (id, nom, visible, locked, ordre). Compat: fichier sans layers => layer 0 (`editor/layer/{Layer,LayerStack,ConstructionLine}`).
+- [x] Seul layer actif éditable (le renderer n'affiche/édite que `activeData()`).
+- [x] UI layer list (barre gauche): ajouter, supprimer, renommer, monter/descendre, dupliquer, cacher/verrouiller, actif (`LayerPanel`).
+- [x] Contenu enregistré en format éditeur multi-layers (`ShapeLoader.saveLayers/loadLayers`) ; fantôme : seul le layer actif est visible/éditable.
 - [ ] Déplacer ensemble: 3 modes (sélection / layer actif / tous les layers).
-- [ ] Export jeu = forme finale fusionnée; format éditeur conserve les layers.
-- [ ] Undo/redo compatible layers.
+- [x] Export jeu = forme finale fusionnée (`LayerStack.mergedForExport()`); format éditeur conserve les layers.
+- [x] Undo/redo compatible layers (`ShapeIO.loadShapeData` met à jour `active().data`).
 
 ## Ticket 4 — Lignes de construction (guides)
 - [ ] Entités “construction line” non affectives (pas dans export jeu), propres au layer.

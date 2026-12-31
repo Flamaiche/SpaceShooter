@@ -20,26 +20,37 @@ public class ShapeIO {
         renderer.setShowAxisX(fv[3]);
         renderer.setShowAxisY(fv[4]);
         renderer.setShowAxisZ(fv[5]);
-        renderer.setShowFrontArrow(fv[8]);
+        renderer.setShowFrontArrow(fv[7]);
         renderer.setPointSize(sv[0]);
         renderer.setLineWidth(sv[1]);
         renderer.setFaceAlpha(sv[2]);
         renderer.setGridStep(sv[3]);
     }
 
-    /** Saves the current shape under the context's current filename, if any. */
+    /** Saves all layers (editor format) under the context's current filename, if any. */
     public void save() {
         if (ctx.currentFilename == null || !ctx.renderer.hasShape()) return;
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        boolean ok = ShapeLoader.save(data, ctx.currentFilename);
+        boolean ok = ShapeLoader.saveLayers(ctx.layers, ctx.currentFilename);
         System.out.println("[MarkerShape] Save: " + ctx.currentFilename + " " + (ok ? "OK" : "FAILED"));
-        if (ok) learngl.LogFile.logf("[MarkerShape] saved: %s | vertices=%d edges=%d faces=%d",
-            ctx.currentFilename, data.vertices.size(), data.edges.size(), data.faces.size());
+        if (ok) learngl.LogFile.logf("[MarkerShape] saved: %s | layers=%d | vertices=%d edges=%d faces=%d",
+            ctx.currentFilename, ctx.layers.size(), data.vertices.size(), data.edges.size(), data.faces.size());
     }
 
-    /** Loads an already-parsed shape into the renderer and resets the edit state. */
+    /** Switches the active layer and updates the renderer to show only that layer. */
+    public void setActiveLayer(int index) {
+        if (!ctx.layers.setActive(index)) return;
+        ShapeData data = ctx.layers.activeData();
+        ctx.renderer.setShapeData(data);
+        ctx.renderer.rebuild();
+        ctx.selection.reset();
+        ctx.exitModes();
+    }
+
+    /** Loads an already-parsed shape into the active layer and resets the edit state. */
     public void loadShapeData(ShapeData data) {
+        ctx.layers.active().data = data;
         ctx.renderer.setShapeData(data);
         ctx.renderer.rebuild();
         ctx.selection.reset();
@@ -47,15 +58,28 @@ public class ShapeIO {
         ctx.ui.setActiveMode(-1);
     }
 
-    /** Loads a shape from disk and applies the current UI filter settings. */
+    /** Loads a shape from disk as layers and applies the current UI filter settings. */
     public void load(String filename) {
         ctx.currentFilename = filename;
-        boolean ok = ctx.renderer.loadShape(filename);
-        if (!ok) {
+        markershape.editor.layer.LayerStack stack = ShapeLoader.loadLayers(filename);
+        if (stack == null) {
             System.err.println("[App] failed to load shape: " + filename);
+            return;
         }
+        ctx.layers.resetSingle(null);
+        for (markershape.editor.layer.Layer l : stack.layers()) {
+            markershape.editor.layer.Layer added = ctx.layers.addLayer(l.name, l.data);
+            added.visible = l.visible;
+            added.locked = l.locked;
+            added.constructionLines.addAll(l.constructionLines);
+        }
+        ctx.layers.setActive(0);
+        ctx.renderer.setShapeData(ctx.layers.activeData());
+        ctx.renderer.rebuild();
         boolean[] fv = ctx.ui.getFilterValues();
         float[] sv = ctx.ui.getSliderValues();
         applyFilters(ctx.renderer, fv, sv);
+        ctx.selection.reset();
+        ctx.exitModes();
     }
 }

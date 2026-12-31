@@ -74,6 +74,7 @@ public class Editor {
             () -> org.lwjgl.glfw.GLFW.glfwSetWindowShouldClose(window, true));
         editorUI.setFilterCallback(this::applyFilterSettings);
         ctx.ui = editorUI;
+        editorUI.layerPanel.bind(ctx.layers, this::onLayersChanged);
 
         faceUtils = new FaceUtils();
         edge = new EdgeAction(ctx, faceUtils);
@@ -99,6 +100,17 @@ public class Editor {
         vertexOverlay.setDeleteCallback(() -> del.deleteVertexFromOverlay());
         edgeOverlay.setEditCallback(() -> renderer.rebuild());
         edgeOverlay.setDeleteCallback(() -> del.deleteEdgeFromOverlay());
+    }
+
+    /** Synchronizes the renderer with the active layer whenever the layer stack changes. */
+    private void onLayersChanged() {
+        ctx.renderer.setShapeData(ctx.layers.activeData());
+        ctx.renderer.rebuild();
+        ctx.selection.reset();
+        ctx.exitModes();
+        editorUI.setActiveMode(-1);
+        editorUI.entityList.setData(ctx.renderer.getShapeData());
+        editorUI.origin.resetOffsets();
     }
 
     /** Applies the current UI filter and slider values to the rendered shape. */
@@ -134,7 +146,7 @@ public class Editor {
         renderer.clearRubberBand();
         renderer.setMarquee(false, 0f, 0f, 0f, 0f);
         renderer.setTracePreview(null);
-        renderer.loadShape(filename);
+        io.load(filename);
         boolean[] fv = editorUI.getFilterValues();
         float[] sv = editorUI.getSliderValues();
         ShapeIO.applyFilters(renderer, fv, sv);
@@ -191,6 +203,18 @@ private float[] bounds(markershape.shape.ShapeData data) {
 
         editorUI.setLodStats(renderer.getLodLevel(), renderer.getLodDistance(),
             renderer.getRenderedFaceCount(), renderer.getTotalFaceCount());
+
+        // status du mode dessin (verrouillage de la chaîne)
+        boolean inDraw = ctx.creatingVertex || ctx.creatingEdge || ctx.creatingFace;
+        editorUI.modeStatusVisible = inDraw;
+        editorUI.setColorPanelVisible(inDraw);
+        if (inDraw) {
+            String lock = ctx.chainLocked ? "VERROUILLÉ (L pour poser un point seul)" : "LIBRE (L pour relier)";
+            String hint = ctx.creatingEdge ? "Mode Relier 2 sommets" : "Mode Dessiner";
+            editorUI.modeStatus = hint + " | " + lock + " | Échap = annuler";
+        } else {
+            editorUI.modeStatus = "";
+        }
 
         editorUI.entityList.setData(ctx.renderer.getShapeData());
         editorUI.render(currentFile);

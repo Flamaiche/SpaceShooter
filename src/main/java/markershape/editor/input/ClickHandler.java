@@ -118,9 +118,11 @@ public class ClickHandler {
             return;
         }
         int newResult = ctx.ui.clickNew(mx, my);
-        if (newResult == 0) { onNewVertex(); return; }
-        else if (newResult == 1) { onNewEdge(); return; }
+        if (newResult == 0) { onNewDraw(); return; }
+        else if (newResult == 1) { onNewFaceTool(); return; }
         else if (newResult == -2) return;
+
+        if (ctx.ui.clickColor(mx, my) == 1) return;
 
         ctx.ui.clickFilter(mx, my);
 
@@ -143,9 +145,16 @@ public class ClickHandler {
         if (toolResult == -2) return;
         if (toolResult >= 0) { handleTool(toolResult); return; }
 
+        if (ctx.ui.layerPanel.click(mx, my)) return;
+
         int elResult = ctx.ui.clickEntityList(mx, my);
         if (elResult == -2) return;
         if (elResult >= 0) {
+            if (ctx.creatingFace) {
+                if (ctx.ui.entityList.getActiveMode() == EntityListPanel.MODE_VERTEX) appendFaceVertex(elResult);
+                else appendFaceEdge(elResult);
+                return;
+            }
             if (ctx.ui.entityList.getActiveMode() == EntityListPanel.MODE_VERTEX) {
                 ctx.selection.selectVertex(elResult);
             } else {
@@ -167,58 +176,56 @@ public class ClickHandler {
 
         if (ctx.creatingFace) {
             int v = ctx.pick.findVisibleVertexAt(mx, my);
-            if (v < 0) {
-                // Snap onto an existing vertex near the cursor (aimantation) so the
-                // trace reuses it instead of stacking a duplicate at the same spot.
-                float radius = ctx.ui != null && ctx.ui.isMagnetEnabled()
-                    ? ctx.ui.getMagnetRadius() : 8f;
-                markershape.shape.Vertex near = ctx.pick.findVertexNearCursor(mx, my, radius);
-                if (near != null) v = near.id;
-            }
-            if (v >= 0) {
-                appendTraceVertex(v);
-                ctx.renderer.setPlacementGhost(false, null);
-                return;
-            }
-            // No existing vertex matches: resolve the target position and only create
-            // a new vertex if no vertex already occupies it exactly.
-            org.joml.Vector3f pos = ctx.pick.getClickWorldPos(mx, my);
-            ctx.magnetIfEnabled(pos, mx, my);
-            ctx.snapIfEnabled(pos);
-            markershape.shape.ShapeData data = ctx.renderer.getShapeData();
-            for (markershape.shape.Vertex vo : data.vertices.values()) {
-                if (vo.x == pos.x && vo.y == pos.y && vo.z == pos.z) {
-                    appendTraceVertex(vo.id);
-                    ctx.renderer.setPlacementGhost(false, null);
-                    return;
-                }
-            }
-            vertex.create(mx, my);
-            int nv = ctx.selection.selectedVertex;
-            if (nv >= 0) appendTraceVertex(nv);
-            ctx.renderer.setPlacementGhost(false, null);
+            if (v >= 0) { appendFaceVertex(v); return; }
+            int e = ctx.pick.pickVisibleEdge(mx, my);
+            if (e >= 0) { appendFaceEdge(e); return; }
+            float radius = ctx.ui != null && ctx.ui.isMagnetEnabled() ? ctx.ui.getMagnetRadius() : 8f;
+            markershape.shape.Vertex near = ctx.pick.findVertexNearCursor(mx, my, radius);
+            if (near != null) { appendFaceVertex(near.id); return; }
+            // clic vide: ne crée rien (on sélectionne uniquement l'existant)
             return;
         }
 
-        int vertId = -1;
         if (ctx.creatingVertex) {
-            vertId = ctx.pick.findVisibleVertexAt(mx, my);
+            int vertId = ctx.pick.findVisibleVertexAt(mx, my);
+            if (vertId < 0) {
+                markershape.shape.Vertex near = ctx.pick.findVertexNearCursor(mx, my,
+                    (ctx.ui != null && ctx.ui.isMagnetEnabled()) ? ctx.ui.getMagnetRadius() : 8f);
+                if (near != null) vertId = near.id;
+            }
+            boolean extend = isShiftDown() || ctx.chainStep < 2;
+            // step 2 and no shift => start a fresh segment (new first point)
+            if (ctx.chainStep >= 2 && !isShiftDown()) {
+                ctx.edgeFirstVertex = -1;
+                ctx.chainStartVertex = -1;
+                ctx.chainEdgesCreated = 0;
+                ctx.chainStep = 0;
+            }
             if (vertId >= 0) {
-                if (isShiftDown()) {
-                    vertex.createSiblingAt(vertId);
-                    ctx.edgeFirstVertex = ctx.selection.selectedVertex;
-                    return;
-                }
-                if (ctx.edgeFirstVertex >= 0 && ctx.edgeFirstVertex != vertId) {
+                // connect or set as first
+                if (ctx.chainLocked && ctx.edgeFirstVertex >= 0 && ctx.edgeFirstVertex != vertId) {
                     edge.create(ctx.edgeFirstVertex, vertId);
+                    ctx.chainEdgesCreated++;
                     ctx.edgeFirstVertex = vertId;
-                } else if (ctx.edgeFirstVertex < 0) {
+                    ctx.chainStep = 2;
+                } else {
                     ctx.edgeFirstVertex = vertId;
-                    ctx.selection.selectVertex(vertId);
+                    if (ctx.chainStartVertex < 0) ctx.chainStartVertex = vertId;
+                    ctx.chainStep = Math.max(ctx.chainStep, 1);
                 }
+                ctx.selection.selectVertex(vertId);
                 return;
             }
             vertex.create(mx, my);
+            if (ctx.chainStartVertex < 0) ctx.chainStartVertex = ctx.selection.selectedVertex;
+            if (ctx.chainLocked && ctx.edgeFirstVertex >= 0 && ctx.selection.selectedVertex >= 0
+                && ctx.selection.selectedVertex != ctx.edgeFirstVertex) {
+                edge.create(ctx.edgeFirstVertex, ctx.selection.selectedVertex);
+                ctx.chainEdgesCreated++;
+                ctx.chainStep = 2;
+            } else {
+                ctx.chainStep = 1;
+            }
             ctx.edgeFirstVertex = ctx.selection.selectedVertex;
             return;
         }
@@ -271,7 +278,18 @@ public class ClickHandler {
         if (ctx.ui.filter.isOpen()) { ctx.ui.filter.setOpen(false); return; }
         if (ctx.ui.isOriginOpen()) { ctx.ui.closeOrigin(); return; }
         if (ctx.faceSelectPending) { tools.cancelFaceFromSelection(); return; }
-        if (ctx.creatingVertex || ctx.creatingEdge) { ctx.exitModes(); ctx.ui.setActiveMode(-1); ctx.renderer.setTracePreview(null); return; }
+        if (ctx.creatingVertex || ctx.creatingEdge || ctx.creatingFace) {
+            // Annule le point de départ s'il n'a pas été relié
+            if (ctx.chainStartVertex >= 0 && ctx.chainEdgesCreated == 0) {
+                ShapeData data = ctx.renderer.getShapeData();
+                if (data != null && data.vertices.get(ctx.chainStartVertex) != null) {
+                    ctx.undoredo.snapshot(data);
+                    data.removeVertex(ctx.chainStartVertex);
+                    ctx.renderer.rebuild();
+                }
+            }
+            ctx.exitModes(); ctx.ui.setActiveMode(-1); ctx.renderer.setTracePreview(null); return; }
+
         if (ctx.selection.selectedVertex >= 0 || ctx.selection.selectedEdge >= 0) {
             ctx.selection.reset();
             ctx.hoveredVertexId = -1;
@@ -335,12 +353,22 @@ public class ClickHandler {
         ctx.selection.reset();
     }
 
-    /** Enters the "Tracé (face)" mode: chained vertex placement closed by a fill. */
-    public void onNewTrace() {
+    /** Enters draw mode: place points, connect to previous (L toggles lock). */
+    public void onNewDraw() {
+        ctx.exitModes();
+        ctx.creatingVertex = true;
+        ctx.chainLocked = true;
+        ctx.ui.setActiveMode(0);
+        ctx.ui.closeNewMenu(); ctx.selection.hideOverlays();
+        ctx.selection.reset();
+    }
+
+    /** Face tool: click vertices in order, OK builds the face (adds missing vertices/edges). */
+    public void onNewFaceTool() {
         ctx.exitModes();
         ctx.creatingFace = true;
-        ctx.creatingVertex = true;
-        ctx.ui.setActiveMode(2);
+        ctx.chainLocked = true;
+        ctx.ui.setActiveMode(1);
         ctx.ui.closeNewMenu(); ctx.selection.hideOverlays();
         ctx.selection.reset();
     }
@@ -362,23 +390,96 @@ public class ClickHandler {
     /** Adds a traced point (reusing an existing vertex) to the current face loop,
      *  connecting it to the previous one. Closes the loop when the first vertex
      *  is clicked again with 3+ points. */
-    private void appendTraceVertex(int vid) {
+    /** Ajoute un sommet EXISTANT au contour de face (aucune création). */
+    private void appendFaceVertex(int vid) {
         if (vid < 0) return;
-        if (ctx.traceVertices.isEmpty()) {
-            ctx.traceVertices.add(vid);
-            ctx.selection.selectVertex(vid);
-            return;
-        }
-        int last = ctx.traceVertices.get(ctx.traceVertices.size() - 1);
-        if (vid == last) return;
-        if (ctx.traceVertices.size() >= 3 && vid == ctx.traceVertices.get(0)) {
-            closeTrace();
-            return;
-        }
-        edge.create(last, vid);
+        if (ctx.traceVertices.contains(vid)) return; // déjà pris
         ctx.traceVertices.add(vid);
-        ctx.selection.selectVertex(vid);
-        ctx.renderer.setPlacementGhost(false, null);
+        if (ctx.chainStartVertex < 0) ctx.chainStartVertex = vid;
+        ctx.selection.addVertexToMulti(vid);
+        ctx.renderer.setFaceSelectPreview(ctx.traceVertices);
+        ctx.renderer.rebuild();
+    }
+
+    /** Ajoute une arête existante: insère ses 2 sommets dans le contour. */
+    private void appendFaceEdge(int edgeId) {
+        ShapeData data = ctx.renderer.getShapeData();
+        if (data == null) return;
+        markershape.shape.Edge e = data.edges.get(edgeId);
+        if (e == null) return;
+        ctx.selection.addEdgeToMulti(edgeId);
+        // aussi surligner les 2 sommets de l'arête (sans effacer la surbrillance d'arête)
+        ctx.selection.multiVertices.add(e.a);
+        ctx.selection.multiVertices.add(e.b);
+        ctx.renderer.setMultiVertexHighlight(ctx.selection.multiVertices);
+        ctx.selection.selectedEdge = edgeId;
+        if (ctx.traceVertices.isEmpty()) {
+            ctx.traceVertices.add(e.a);
+            ctx.traceVertices.add(e.b);
+        } else {
+            int last = ctx.traceVertices.get(ctx.traceVertices.size() - 1);
+            if (last == e.a) { if (!ctx.traceVertices.contains(e.b)) ctx.traceVertices.add(e.b); }
+            else if (last == e.b) { if (!ctx.traceVertices.contains(e.a)) ctx.traceVertices.add(e.a); }
+            else {
+                if (!ctx.traceVertices.contains(e.a)) ctx.traceVertices.add(e.a);
+                if (!ctx.traceVertices.contains(e.b)) ctx.traceVertices.add(e.b);
+            }
+        }
+        ctx.renderer.setFaceSelectPreview(ctx.traceVertices);
+        ctx.renderer.rebuild();
+    }
+
+    /** Valide l'outil face: crée arêtes manquantes + triangles à partir des sommets sélectionnés. */
+    public void confirmFaceTool() {
+        ShapeData data = ctx.renderer.getShapeData();
+        if (data == null || ctx.traceVertices.size() < 3) return;
+        ctx.undoredo.snapshot(data);
+        int n = ctx.traceVertices.size();
+        // créer les arêtes manquantes entre sommets consécutifs
+        for (int i = 0; i < n; i++) {
+            int a = ctx.traceVertices.get(i);
+            int b = ctx.traceVertices.get((i + 1) % n);
+            if (!faceUtilsConnected(data, a, b)) {
+                data.addEdge(new markershape.shape.Edge(nextEdgeId(data), a, b, "stun", 0.02f,
+                    markershape.config.ConfigParametres.get().getFloat("createColorR"),
+                    markershape.config.ConfigParametres.get().getFloat("createColorG"),
+                    markershape.config.ConfigParametres.get().getFloat("createColorB")));
+            }
+        }
+        int added = 0;
+        int v0 = ctx.traceVertices.get(0);
+        for (int i = 1; i + 1 < n; i++) {
+            int a = ctx.traceVertices.get(i), b = ctx.traceVertices.get(i + 1);
+            if (!triExists(data, v0, a, b)) {
+                data.faces.add(new markershape.shape.Face(v0, a, b,
+                    markershape.config.ConfigParametres.get().getFloat("createColorR"),
+                    markershape.config.ConfigParametres.get().getFloat("createColorG"),
+                    markershape.config.ConfigParametres.get().getFloat("createColorB")));
+                added++;
+            }
+        }
+        ctx.renderer.rebuild();
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
+        System.out.println("[MarkerShape] Face creee : " + n + " sommets, " + added + " triangles");
+        ctx.traceVertices.clear();
+        ctx.chainStartVertex = -1;
+        ctx.renderer.setFaceSelectPreview(null);
+    }
+
+    private boolean faceUtilsConnected(ShapeData d, int a, int b) {
+        for (markershape.shape.Edge e : d.edges.values()) {
+            if ((e.a == a && e.b == b) || (e.a == b && e.b == a)) return true;
+        }
+        return false;
+    }
+    private boolean triExists(ShapeData d, int a, int b, int c) {
+        for (markershape.shape.Face f : d.faces) {
+            if (f.contains(a) && f.contains(b) && f.contains(c)) return true;
+        }
+        return false;
+    }
+    private int nextEdgeId(ShapeData d) {
+        int max = -1; for (int id : d.edges.keySet()) if (id > max) max = id; return max + 1;
     }
 
     /** Returns whether any vertex (single or multi) is currently selected. */
@@ -403,9 +504,6 @@ public class ClickHandler {
                 ctx.ui.setActiveMode(-1);
                 ctx.ui.closeNewMenu();
             }
-            case markershape.editor.ui.menu.ToolPalette.TOOL_VERTEX -> onNewVertex();
-            case markershape.editor.ui.menu.ToolPalette.TOOL_EDGE -> onNewEdge();
-            case markershape.editor.ui.menu.ToolPalette.TOOL_TRACE -> onNewTrace();
             case markershape.editor.ui.menu.ToolPalette.TOOL_SPLIT -> {
                 if (hasEdgeSelection()) {
                     tools.splitEdge(ctx.selection.selectedEdge >= 0

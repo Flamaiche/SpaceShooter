@@ -5,6 +5,8 @@ import markershape.editor.ui.control.Button;
 import markershape.editor.ui.control.ColorPanel;
 import markershape.editor.ui.control.EntityListPanel;
 import markershape.editor.ui.control.FilterPanel;
+import markershape.editor.ui.control.LayerPanel;
+import markershape.editor.layer.LayerStack;
 import markershape.editor.ui.control.OriginPanel;
 import markershape.editor.ui.menu.BlurBackground;
 import markershape.editor.ui.menu.ConfirmDeletePopup;
@@ -37,6 +39,7 @@ public class EditorUI extends Panel {
     public final EntityListPanel entityList;
     public final OriginPanel origin;
     public final ColorPanel color;
+    public final LayerPanel layerPanel;
     private float lastMenuR = -1f, lastMenuG = -1f, lastMenuB = -1f;
     private boolean lastTransparentUI;
     private int hudLodLevel = 0;
@@ -69,6 +72,7 @@ public class EditorUI extends Panel {
         entityList = new EntityListPanel(res);
         origin = new OriginPanel(res);
         color = new ColorPanel(res);
+        layerPanel = new LayerPanel(res);
 
         saveBtn = new Button(res, "Sauvegarder", 0, 0, BTN_W, BTN_H, onSave);
         saveBtn.textScale = 1.1f;
@@ -114,6 +118,7 @@ public class EditorUI extends Panel {
         addChild(filter);
         addChild(origin);
         addChild(color);
+        addChild(layerPanel);
         addChild(confirmSave);
         addChild(confirmDelete);
 
@@ -136,6 +141,8 @@ public class EditorUI extends Panel {
         toolsPal.setSize(w, h);
         entityList.setSize(w, h);
         color.setSize(w, h);
+        layerPanel.setPosition(PAD, 172);
+        layerPanel.setAvailableHeight(Math.max(120, h * 58f / 100f - 180f));
 
         float lx = PAD;
         float ly = PAD;
@@ -254,6 +261,7 @@ public class EditorUI extends Panel {
         if (confirmSave.contains(mx, my)) return true;
         if (confirmDelete.contains(mx, my)) return true;
         if (entityList.contains(mx, my)) return true;
+        if (layerPanel.contains(mx, my)) return true;
         if (color.contains(mx, my)) return true;
         return false;
     }
