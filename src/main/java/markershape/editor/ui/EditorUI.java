@@ -92,7 +92,8 @@ public class EditorUI extends Panel {
             () -> { },
             () -> { },
             (axis, weld) -> { if (onMirrorAction != null) onMirrorAction.accept(axis, weld); },
-            () -> { if (onBackgroundChange != null) onBackgroundChange.run(); });
+            () -> { if (onBackgroundChange != null) onBackgroundChange.run(); },
+            axis -> { if (onFlattenAction != null) onFlattenAction.accept(axis); });
 
         saveBtn = new Button(res, "Sauvegarder", 0, 0, BTN_W, BTN_H, onSave);
         saveBtn.textScale = 1.1f;
@@ -309,6 +310,10 @@ public class EditorUI extends Panel {
 
     private java.util.function.BiConsumer<Integer, Boolean> onMirrorAction;
     private Runnable onBackgroundChange;
+    private java.util.function.IntConsumer onFlattenAction;
+
+    /** Sets the callback invoked when flattening the selection. */
+    public void setFlattenCallback(java.util.function.IntConsumer cb) { onFlattenAction = cb; }
 
     /** Sets the callback invoked when the editor background colour changes. */
     public void setBackgroundChangeCallback(Runnable cb) { onBackgroundChange = cb; }

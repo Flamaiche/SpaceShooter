@@ -1002,6 +1002,30 @@ public class ShapeTools {
         ctx.renderer.setBlueprintLines(preview);
     }
 
+    /** Aligns the selected vertices (or the whole active layer) onto their centroid plane along an axis. */
+    public void flatten(int axis) {
+        ShapeData data = ctx.layers.activeData();
+        TreeSet<Integer> vIds = new TreeSet<>(activeVertices());
+        if (vIds.isEmpty()) vIds.addAll(data.vertices.keySet());
+        if (vIds.size() < 2) return;
+        float sum = 0f;
+        for (int id : vIds) {
+            Vertex v = data.vertices.get(id);
+            if (v == null) continue;
+            sum += axis == 0 ? v.x : axis == 1 ? v.y : v.z;
+        }
+        float avg = sum / vIds.size();
+        ctx.undoredo.snapshot(ctx.layers);
+        for (int id : vIds) {
+            Vertex v = data.vertices.get(id);
+            if (v == null) continue;
+            if (axis == 0) v.x = avg;
+            else if (axis == 1) v.y = avg;
+            else v.z = avg;
+        }
+        ctx.renderer.rebuild();
+    }
+
     /** Stamps the blueprint offset into the active layer and keeps the blueprint active. */
     public void stampBlueprint() {
         if (!ctx.blueprintActive) return;

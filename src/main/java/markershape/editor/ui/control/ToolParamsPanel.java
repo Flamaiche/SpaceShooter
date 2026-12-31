@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 /** Floating popup for dupli-translation and primitive parameters, anchored beside the left side bar. */
 public final class ToolParamsPanel extends Panel {
     public static final float W = 264f;
-    public static final float H = 430f;
+    public static final float H = 462f;
 
     private ToolSettings settings;
     private final Runnable onDupli, onMove, onClose;
@@ -19,6 +19,7 @@ public final class ToolParamsPanel extends Panel {
     private final Consumer<String> onPrimitive;
     private final java.util.function.BiConsumer<Integer, Boolean> onMirror;
     private final Runnable onBgChange;
+    private final java.util.function.IntConsumer onFlatten;
     private boolean mirrorWeld = true;
     private boolean open;
     private float x0, y0;
@@ -28,7 +29,8 @@ public final class ToolParamsPanel extends Panel {
                            Runnable onDupli, Runnable onMove, Consumer<String> onPrimitive,
                            Runnable onPrefabs, Runnable onClose,
                            java.util.function.BiConsumer<Integer, Boolean> onMirror,
-                           Runnable onBgChange) {
+                           Runnable onBgChange,
+                           java.util.function.IntConsumer onFlatten) {
         super(res);
         this.settings = settings;
         this.onDupli = onDupli;
@@ -38,6 +40,7 @@ public final class ToolParamsPanel extends Panel {
         this.onClose = onClose;
         this.onMirror = onMirror;
         this.onBgChange = onBgChange;
+        this.onFlatten = onFlatten;
         visible = false;
     }
 
@@ -117,12 +120,17 @@ public final class ToolParamsPanel extends Panel {
             if (hit(lx, 96, 136)) { fireMirror(2); return true; }
             if (hit(lx, 140, 250)) { fireMirror(-1); return true; }
         }
-        if (ly >= 344 && ly < 364 && hit(lx, 190, 250)) {
+        if (ly >= 342 && ly < 362) {
+            if (hit(lx, 8, 88)) { if (onFlatten != null) onFlatten.accept(0); return true; }
+            if (hit(lx, 92, 172)) { if (onFlatten != null) onFlatten.accept(1); return true; }
+            if (hit(lx, 176, 250)) { if (onFlatten != null) onFlatten.accept(2); return true; }
+        }
+        if (ly >= 372 && ly < 392 && hit(lx, 190, 250)) {
             adjustBg("editorBgR", 0.10f); adjustBg("editorBgG", 0.10f); adjustBg("editorBgB", 0.12f);
             return true;
         }
         for (int c = 0; c < 3; c++) {
-            float rowY = 368f + c * 20f;
+            float rowY = 396f + c * 20f;
             if (ly >= rowY && ly < rowY + 20f) {
                 String key = c == 0 ? "editorBgR" : c == 1 ? "editorBgG" : "editorBgB";
                 if (hit(lx, 138, 166)) { adjustBg(key, -0.02f); return true; }
@@ -163,7 +171,8 @@ public final class ToolParamsPanel extends Panel {
         res.drawQuad(x + 4, y + 200, W - 8, 24, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
         res.drawQuad(x + 4, y + 268, W - 8, 22, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
         res.drawQuad(x + 4, y + 318, W - 8, 22, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
-        res.drawQuad(x + 4, y + 368, W - 8, 60, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
+        res.drawQuad(x + 4, y + 342, W - 8, 20, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
+        res.drawQuad(x + 4, y + 396, W - 8, 60, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
     }
 
     @Override
@@ -215,12 +224,13 @@ public final class ToolParamsPanel extends Panel {
         res.drawText("[Y]", x0 + 56, y0 + 322, 1.0f, r, g, b);
         res.drawText("[Z]", x0 + 100, y0 + 322, 1.0f, r, g, b);
         res.drawText("[Centre]", x0 + 144, y0 + 322, 1.0f, r, g, b);
-        res.drawText("Fond de l'éditeur (R/G/B)", x0 + 8, y0 + 348, 0.95f, r, g, b);
-        res.drawText("[Réinit]", x0 + 190, y0 + 348, 0.9f, r, g, b);
+        res.drawText("Aplatir (X / Y / Z)", x0 + 8, y0 + 346, 0.92f, r, g, b);
+        res.drawText("Fond de l'éditeur (R/G/B)", x0 + 8, y0 + 376, 0.95f, r, g, b);
+        res.drawText("[Réinit]", x0 + 190, y0 + 376, 0.9f, r, g, b);
         String[] ch = { "R", "G", "B" };
         String[] keys = { "editorBgR", "editorBgG", "editorBgB" };
         for (int i = 0; i < 3; i++) {
-            float ry = y0 + 372f + i * 20f;
+            float ry = y0 + 400f + i * 20f;
             float v = markershape.config.ConfigParametres.get().getFloat(keys[i]);
             res.drawText(ch[i] + " " + String.format("%.2f", v), x0 + 12, ry, 0.95f, r, g, b);
             res.drawText("[-]", x0 + 140, ry, 1.0f, r, g, b);

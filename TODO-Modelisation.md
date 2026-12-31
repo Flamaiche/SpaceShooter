@@ -174,7 +174,7 @@
 ## 11. Suggestions complémentaires (optionnelles)
 - [x] Symétrie/miroir (X/Y/Z, point de miroir = origine ou centre) avec option “souder” les points proches du plan.
 - [x] Snap milieu d'arête / centre de face / grille (avec indicateur visuel).
-- [ ] Aplatir sur axe/plan, aligner la sélection.
+- [x] Aplatir sur axe/plan, aligner la sélection.
 - [ ] Extruder une face (pas seulement une arête) ; dupliquer en ligne/radial.
 - [x] Barre d'état bas persistante (mode, layer, contrainte, snap, unité, sélection).
 - [ ] Gizmo de déplacement visible (axes RGB) au point manipulé.

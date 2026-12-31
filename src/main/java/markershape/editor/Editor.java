@@ -98,6 +98,7 @@ public class Editor {
         editorUI.toolParams.bindSettings(ctx.toolSettings);
         editorUI.setPrefabSaveCallback(this::saveSelectionPrefab);
         editorUI.setExportCallback(() -> io.exportGame());
+        editorUI.setFlattenCallback(axis -> tools.flatten(axis));
         editorUI.setBackgroundChangeCallback(() -> {
             if (ctx.onBackgroundChange != null) ctx.onBackgroundChange.run();
         });
