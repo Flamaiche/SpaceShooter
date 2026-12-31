@@ -13,9 +13,10 @@ import markershape.editor.ui.menu.BlurBackground;
 public class FilterPanel extends Panel {
     private boolean filterOpen;
 
-    public String[] filterLabels = {"Faces", "Arêtes", "Sommets", "Axe X", "Axe Y", "Axe Z", "Aimanter aux sommets", "Flèche de direction", "Sol (plan de référence)"};
+    public String[] filterLabels = {"Faces", "Arêtes", "Sommets", "Axe X", "Axe Y", "Axe Z", "Aimanter aux sommets", "Flèche de direction", "Sol (plan de référence)", "Grille"};
     public boolean[] filterValues = {true, true, true, true, true, true, false, true,
-        ConfigParametres.get().getBool("floorVisible")};
+        ConfigParametres.get().getBool("floorVisible"),
+        ConfigParametres.get().getBool("gridVisible")};
 
     public String[] sliderLabels = {"Taille des points", "Épaisseur des lignes", "Opacité des faces", "Pas de la grille (spd)"};
     public float[] sliderValues = {5f, 3f, 1f, Measurements.stepUnits()};
@@ -194,6 +195,10 @@ public class FilterPanel extends Panel {
     public boolean isFloorVisible() { return filterValues[8]; }
     /** Shows/hides the reference floor. */
     public void setFloorVisible(boolean v) { filterValues[8] = v; }
+    /** @return true if the grid is shown. */
+    public boolean isGridVisible() { return filterValues[9]; }
+    /** Shows/hides the grid. */
+    public void setGridVisible(boolean v) { filterValues[9] = v; }
     /** @return true if vertex magnet capture is enabled. */
     public boolean isMagnetEnabled() { return filterValues[6]; }
     /** Enables or disables vertex magnet capture. */

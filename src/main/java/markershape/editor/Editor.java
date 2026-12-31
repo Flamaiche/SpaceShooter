@@ -267,6 +267,7 @@ public class Editor {
         ShapeIO.applyFilters(renderer, fv, sv);
         markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
         cfg.setBool("floorVisible", editorUI.filter.isFloorVisible());
+        cfg.setBool("gridVisible", editorUI.filter.isGridVisible());
         cfg.setFloat("unitStep", sv[3]);
     }
 

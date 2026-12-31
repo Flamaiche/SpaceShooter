@@ -26,6 +26,7 @@ public class ShapeIO {
         renderer.setFaceAlpha(sv[2]);
         renderer.setGridStep(markershape.editor.measure.Measurements.toWorld(sv[3]));
         renderer.setFloorVisible(fv.length > 8 ? fv[8] : true);
+        renderer.setGridVisible(fv.length > 9 ? fv[9] : true);
         renderer.setFloorAlpha(markershape.config.ConfigParametres.get().getFloat("floorAlpha"));
     }
 
