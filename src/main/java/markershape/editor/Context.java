@@ -114,9 +114,9 @@ public class Context {
     public boolean magnetIfEnabled(Vector3f pos, float mx, float my) {
         if (ui == null || !ui.isMagnetEnabled()) return false;
         float radius = ui.getMagnetRadius();
-        markershape.shape.Vertex v = pick.findVertexNearCursor(mx, my, radius);
-        if (v != null) {
-            pos.x = v.x; pos.y = v.y; pos.z = v.z;
+        markershape.editor.PickUtils.MagnetTarget target = pick.findMagnetTarget(mx, my, radius);
+        if (target != null) {
+            pos.set(target.pos);
             return true;
         }
         return false;

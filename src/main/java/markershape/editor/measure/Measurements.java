@@ -163,11 +163,26 @@ public final class Measurements {
         return best;
     }
 
-    /** @return the vertex position captured by the magnet, or null. */
+    /** @return the target label of the active magnet/grid snap, or "Libre". */
+    public static String snapLabel(markershape.editor.Context ctx, float mx, float my) {
+        if (ctx.ui == null || !ctx.ui.isMagnetEnabled()) return "Libre";
+        markershape.editor.PickUtils.MagnetTarget t = ctx.pick.findMagnetTarget(
+            mx, my, ctx.ui.getMagnetRadius());
+        return t != null ? t.label : "Grille";
+    }
+
+    /** @return the snapped target position (magnet or grid), or null. */
     public static org.joml.Vector3f snapTarget(markershape.editor.Context ctx, float mx, float my) {
         if (ctx.ui == null || !ctx.ui.isMagnetEnabled()) return null;
-        markershape.shape.Vertex v = ctx.pick.findVertexNearCursor(mx, my, ctx.ui.getMagnetRadius());
-        return v == null ? null : new org.joml.Vector3f(v.x, v.y, v.z);
+        markershape.editor.PickUtils.MagnetTarget t = ctx.pick.findMagnetTarget(
+            mx, my, ctx.ui.getMagnetRadius());
+        if (t != null) return t.pos;
+        org.joml.Vector3f free = ctx.pick.getClickWorldPos(mx, my);
+        float step = toWorld(stepUnits());
+        return new org.joml.Vector3f(
+            Math.round(free.x / step) * step,
+            Math.round(free.y / step) * step,
+            Math.round(free.z / step) * step);
     }
 
     /** Builds short alignment guide segments when the cursor shares a coordinate with the reference. */

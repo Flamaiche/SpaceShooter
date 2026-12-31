@@ -281,7 +281,9 @@ public class Editor {
         String constraint = (m == 0 || m == 7) ? "Libre"
             : (m == 1 ? "Axe X" : m == 2 ? "Axe Y" : m == 4 ? "Axe Z"
             : m == 3 ? "Plan XY" : m == 5 ? "Plan XZ" : "Plan YZ");
-        String snap = editorUI.filter.isMagnetEnabled() ? "Aimant ON" : "Aimant OFF";
+        String snap = editorUI.filter.isMagnetEnabled()
+            ? "Snap: " + markershape.editor.measure.Measurements.snapLabel(ctx, input.getMouseX(), input.getMouseY())
+            : "Snap: Libre";
         String sel = ctx.selection.multiVertices.size() + " S / " + ctx.selection.multiEdges.size() + " A";
         String unit = "base " + (long) markershape.editor.measure.Measurements.baseUnit()
             + " spd | pas " + (long) markershape.editor.measure.Measurements.stepUnits() + " spd";

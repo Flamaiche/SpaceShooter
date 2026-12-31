@@ -363,4 +363,55 @@ public class PickUtils {
         }
         return bestV;
     }
+
+    /** A magnetic snap target with its world position and human-readable kind. */
+    public static final class MagnetTarget {
+        public final Vector3f pos;
+        public final String label;
+        public MagnetTarget(Vector3f pos, String label) { this.pos = pos; this.label = label; }
+    }
+
+    /** Finds the nearest vertex, edge midpoint or face centre within radiusPx. */
+    public MagnetTarget findMagnetTarget(float mx, float my, float radiusPx) {
+        if (!renderer.hasShape()) return null;
+        ShapeData data = renderer.getShapeData();
+        if (data == null) return null;
+        Matrix4f mvp = new Matrix4f(camera.getProjection());
+        mvp.mul(camera.getViewMatrix());
+        Vector4f p = new Vector4f();
+        float best = radiusPx * radiusPx;
+        MagnetTarget hit = null;
+
+        for (Vertex v : data.vertices.values()) {
+            p.set(v.x, v.y, v.z, 1f).mul(mvp);
+            if (p.w <= 0) continue;
+            float sx = (p.x / p.w * 0.5f + 0.5f) * width;
+            float sy = (1f - (p.y / p.w * 0.5f + 0.5f)) * height;
+            float d = (sx - mx) * (sx - mx) + (sy - my) * (sy - my);
+            if (d < best) { best = d; hit = new MagnetTarget(new Vector3f(v.x, v.y, v.z), "Sommet"); }
+        }
+        for (Edge e : data.edges.values()) {
+            Vertex a = data.vertices.get(e.a), b = data.vertices.get(e.b);
+            if (a == null || b == null) continue;
+            float x = (a.x + b.x) * 0.5f, y = (a.y + b.y) * 0.5f, z = (a.z + b.z) * 0.5f;
+            p.set(x, y, z, 1f).mul(mvp);
+            if (p.w <= 0) continue;
+            float sx = (p.x / p.w * 0.5f + 0.5f) * width;
+            float sy = (1f - (p.y / p.w * 0.5f + 0.5f)) * height;
+            float d = (sx - mx) * (sx - mx) + (sy - my) * (sy - my);
+            if (d < best) { best = d; hit = new MagnetTarget(new Vector3f(x, y, z), "Milieu"); }
+        }
+        for (Face f : data.faces) {
+            Vertex a = data.vertices.get(f.a), b = data.vertices.get(f.b), c = data.vertices.get(f.c);
+            if (a == null || b == null || c == null) continue;
+            float x = (a.x + b.x + c.x) / 3f, y = (a.y + b.y + c.y) / 3f, z = (a.z + b.z + c.z) / 3f;
+            p.set(x, y, z, 1f).mul(mvp);
+            if (p.w <= 0) continue;
+            float sx = (p.x / p.w * 0.5f + 0.5f) * width;
+            float sy = (1f - (p.y / p.w * 0.5f + 0.5f)) * height;
+            float d = (sx - mx) * (sx - mx) + (sy - my) * (sy - my);
+            if (d < best) { best = d; hit = new MagnetTarget(new Vector3f(x, y, z), "Centre"); }
+        }
+        return hit;
+    }
 }
