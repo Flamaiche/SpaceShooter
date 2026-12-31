@@ -28,7 +28,7 @@ public class EditorUI extends Panel {
     public static final int BTN_W = 130;
     public static final int BTN_H = 30;
     public static final int PAD = 10;
-    private Button saveBtn, quitBtn, filterBtn, newBtn, outilsBtn, origineBtn;
+    private Button saveBtn, quitBtn, exportGameBtn, filterBtn, newBtn, outilsBtn, origineBtn;
     private String currentFile;
 
     public boolean transparentBar = true;
@@ -95,6 +95,8 @@ public class EditorUI extends Panel {
         saveBtn.textScale = 1.1f;
         quitBtn = new Button(res, "Quitter", 0, 0, BTN_W, BTN_H, onQuit);
         quitBtn.textScale = 1.1f;
+        exportGameBtn = new Button(res, "Exporter jeu", 0, 0, BTN_W, BTN_H, () -> { });
+        exportGameBtn.textScale = 1.0f;
         newBtn = new Button(res, "Créer", 0, 0, BTN_W, BTN_H, () -> {
             newMenu.toggle();
             toolParams.close();
@@ -134,6 +136,7 @@ public class EditorUI extends Panel {
 
         addChild(saveBtn);
         addChild(quitBtn);
+        addChild(exportGameBtn);
         addChild(newBtn);
         addChild(filterBtn);
         addChild(outilsBtn);
@@ -182,6 +185,7 @@ public class EditorUI extends Panel {
         float ry = PAD;
         saveBtn.x = rx; saveBtn.y = ry; ry += BTN_H + 6;
         quitBtn.x = rx; quitBtn.y = ry;
+        exportGameBtn.x = rx; exportGameBtn.y = ry + BTN_H + 6;
 
         syncFromConfig();
     }
@@ -192,6 +196,7 @@ public class EditorUI extends Panel {
         boolean opaque = !BlurBackground.transparentUI;
         saveBtn.showBackground = opaque;
         quitBtn.showBackground = opaque;
+        exportGameBtn.showBackground = opaque;
         newBtn.showBackground = opaque;
         filterBtn.showBackground = opaque;
         outilsBtn.showBackground = opaque;
@@ -199,6 +204,7 @@ public class EditorUI extends Panel {
 
         if (opaque) {
             saveBtn.bgR = BlurBackground.menuR; saveBtn.bgG = BlurBackground.menuG; saveBtn.bgB = BlurBackground.menuB;
+            exportGameBtn.bgR = BlurBackground.menuR; exportGameBtn.bgG = BlurBackground.menuG; exportGameBtn.bgB = BlurBackground.menuB;
             quitBtn.bgR = BlurBackground.menuR; quitBtn.bgG = BlurBackground.menuG; quitBtn.bgB = BlurBackground.menuB;
             newBtn.bgR = BlurBackground.menuR; newBtn.bgG = BlurBackground.menuG; newBtn.bgB = BlurBackground.menuB;
             filterBtn.bgR = BlurBackground.menuR; filterBtn.bgG = BlurBackground.menuG; filterBtn.bgB = BlurBackground.menuB;
@@ -297,6 +303,9 @@ public class EditorUI extends Panel {
     }
 
     private java.util.function.BiConsumer<Integer, Boolean> onMirrorAction;
+
+    /** Sets the callback invoked to export the flattened game shape. */
+    public void setExportCallback(Runnable cb) { exportGameBtn.action = cb; }
 
     /** Sets the callback invoked to save the current selection as a prefab. */
     public void setPrefabSaveCallback(Runnable onSave) { prefabs.setOnSave(onSave); }

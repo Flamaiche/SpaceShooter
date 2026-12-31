@@ -96,6 +96,7 @@ public class Editor {
 
         editorUI.toolParams.bindSettings(ctx.toolSettings);
         editorUI.setPrefabSaveCallback(this::saveSelectionPrefab);
+        editorUI.setExportCallback(() -> io.exportGame());
         editorUI.setToolCallbacks(this::applyDupli, this::applyMove, this::applyPrimitive, this::applyPrefab);
 
         vertexOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(ctx.layers));

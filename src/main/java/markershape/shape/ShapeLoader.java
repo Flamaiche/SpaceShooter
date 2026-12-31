@@ -302,9 +302,12 @@ public class ShapeLoader {
         return data;
     }
 
-    /** Saves all layers (editor format), including construction lines, and returns true on success. */
+    /** Saves all layers (editor format, version 2), including construction lines. */
     public static boolean saveLayers(markershape.editor.layer.LayerStack stack, String filename) {
         JsonObject root = toJson(stack.mergedForExport());
+        root.addProperty("formatVersion", 2);
+        root.addProperty("unitBase", markershape.editor.measure.Measurements.baseUnit());
+        root.addProperty("unitStep", markershape.editor.measure.Measurements.stepUnits());
         JsonArray layers = new JsonArray();
         for (markershape.editor.layer.Layer l : stack.layers()) {
             JsonObject lo = toJson(l.data);
@@ -329,6 +332,27 @@ public class ShapeLoader {
             return true;
         } catch (IOException e) {
             System.err.println("[ShapeLoader] saveLayers error: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Exports the merged visible geometry (no layers, no construction lines) for the game. */
+    public static boolean exportGame(markershape.editor.layer.LayerStack stack, String filename) {
+        JsonObject root = toJson(stack.mergedForExport());
+        root.addProperty("formatVersion", 2);
+        root.addProperty("exported", true);
+        root.addProperty("unitBase", markershape.editor.measure.Measurements.baseUnit());
+        root.addProperty("unitStep", markershape.editor.measure.Measurements.stepUnits());
+        String dirPath = SHAPES_DIR + "exports" + File.separator;
+        File dir = new File(dirPath);
+        if (!dir.exists() && !dir.mkdirs()) return false;
+        String name = filename == null ? "shape_game.json" : filename;
+        if (!name.endsWith(".json")) name += ".json";
+        try (FileWriter w = new FileWriter(dirPath + name)) {
+            gson.toJson(root, w);
+            return true;
+        } catch (IOException e) {
+            System.err.println("[ShapeLoader] exportGame error: " + e.getMessage());
             return false;
         }
     }

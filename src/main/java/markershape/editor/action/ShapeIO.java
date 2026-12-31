@@ -40,6 +40,15 @@ public class ShapeIO {
             ctx.currentFilename, ctx.layers.size(), data.vertices.size(), data.edges.size(), data.faces.size());
     }
 
+    /** Exports the merged game shape to data/markershape/exports/. */
+    public void exportGame() {
+        if (ctx.currentFilename == null) return;
+        String base = ctx.currentFilename.replace(".json", "").replaceAll("[^A-Za-z0-9_.-]", "_");
+        String out = (base.isEmpty() ? "shape" : base) + "_game.json";
+        boolean ok = ShapeLoader.exportGame(ctx.layers, out);
+        System.out.println("[MarkerShape] Export game " + out + ": " + (ok ? "OK" : "FAILED"));
+    }
+
     /** Synchronizes the renderer with the active layer's geometry and construction lines. */
     public void syncActiveLayer() {
         markershape.editor.layer.Layer active = ctx.layers.active();
