@@ -214,8 +214,8 @@ public class EditorUI extends Panel {
     protected void renderContent() {
         String label = currentFile != null ? currentFile.replace(".json", "") : "[no shape]";
         float[] t = res.textColor();
-        res.drawText("MarkerShape", PAD, height - 48, 1.0f, t[0], t[1], t[2]);
-        res.drawText(label, PAD, height - 32, 0.9f, t[0] * 0.85f, t[1] * 0.85f, t[2] * 0.85f);
+        res.drawText("MarkerShape", PAD, 170, 1.0f, t[0], t[1], t[2]);
+        res.drawText(label, PAD, 186, 0.9f, t[0] * 0.85f, t[1] * 0.85f, t[2] * 0.85f);
 
         float ry = PAD + BTN_H * 2 + 18;
         if (modeStatusVisible && modeStatus != null && !modeStatus.isEmpty()) {
@@ -231,8 +231,8 @@ public class EditorUI extends Panel {
 
         newMenu.setBtnPos(newBtn.x, newBtn.y);
         toolsPal.setBtnPos(outilsBtn.x, outilsBtn.y);
-        filter.setPosition(filterBtn.x, filterBtn.y + BTN_H);
-        origin.setPosition(origineBtn.x, origineBtn.y + BTN_H);
+        filter.setPosition(filterBtn.x, filterBtn.y);
+        origin.setPosition(origineBtn.x, origineBtn.y);
         color.setPosition(width - SIDE_R + PAD, height - color.panelHeight() - 70);
     }
 
