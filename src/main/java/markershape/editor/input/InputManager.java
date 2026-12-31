@@ -98,7 +98,13 @@ public class InputManager {
     private void registerContextBindings() {
         keyBinds.registry().register(new ContextTouche(
             GLFW.GLFW_KEY_P,
-            () -> keyBinds.setPlacementContinu(!keyBinds.isPlacementContinu()),
+            () -> {
+                boolean mod = GLFW.glfwGetKey(ctx.window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
+                    || GLFW.glfwGetKey(ctx.window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS
+                    || GLFW.glfwGetKey(ctx.window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                    || GLFW.glfwGetKey(ctx.window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+                if (!mod) keyBinds.setPlacementContinu(!keyBinds.isPlacementContinu());
+            },
             null, null,
             s -> s.has(Situation.MODE_DRAW)));
         int[][] axisBinds = {
@@ -315,6 +321,14 @@ public class InputManager {
                 clicks.mouseClicked(mx, my);
                 return;
             }
+            if (ctx.creatingVertex && ctx.pick.findVisibleVertexAt(mx, my) < 0) {
+                pressX = mx;
+                pressY = my;
+                voidDragActive = true;
+                voidDragMoved = false;
+                voidDragAnchor = ctx.resolvePlacement(mx, my);
+                return;
+            }
             if (!ctx.creatingVertex && !ctx.creatingEdge && !ctx.creatingFace) {
                 int vert = ctx.pick.findVisibleVertexAt(mx, my);
                 if (vert >= 0) {
@@ -332,20 +346,13 @@ public class InputManager {
                     pressY = my;
                     marqueeEndX = mx;
                     marqueeEndY = my;
-                    if (ctx.creatingVertex && !ctx.ui.isOverUI(mx, my)
-                        && !ctx.selection.isOverOverlay(mx, my)) {
-                        voidDragActive = true;
-                        voidDragMoved = false;
-                        voidDragAnchor = ctx.resolvePlacement(mx, my);
-                    } else {
-                        marqueeActive = true;
-                        ctx.renderer.setMarquee(true, mx, my, mx, my);
-                    }
+                    marqueeActive = true;
+                    ctx.renderer.setMarquee(true, mx, my, mx, my);
                 }
             }
-            if (!voidDragActive) clicks.mouseClicked(mx, my);
+            clicks.mouseClicked(mx, my);
         } else {
-            endDrag();
+            endDrag(mx, my);
         }
     }
 
@@ -491,7 +498,11 @@ public class InputManager {
     }
 
     /** Ends the current gesture (vertex drag, rubber-band, or marquee). */
-    private void endDrag() {
+    private void endDrag() { endDrag(lastMouseX, lastMouseY); }
+
+    private void endDrag(float mx, float my) {
+        lastMouseX = mx;
+        lastMouseY = my;
         pendingDragVertex = -1;
         grabMode = false;
         dragPanel.update(0, 0, false);

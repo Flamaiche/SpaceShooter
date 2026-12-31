@@ -602,6 +602,7 @@ public class ShapeRenderer {
         storeOriginalFaces(data);
         rebuildLodGeometry();
         grid.rebuild();
+        diagnosticsRenderer.rebuild();
     }
 
     /** Returns true if shape data is currently loaded. */

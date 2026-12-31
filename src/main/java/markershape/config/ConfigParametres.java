@@ -131,7 +131,6 @@ public class ConfigParametres {
         cp.valeurs.addProperty("lineWidth", 4.0);
         cp.valeurs.addProperty("faceAlpha", 1.0);
         cp.valeurs.addProperty("gridVisible", true);
-        cp.valeurs.addProperty("snapStep", 1.0);
         cp.valeurs.addProperty("magnetEnabled", false);
         cp.valeurs.addProperty("magnetRadius", 14f);
         cp.valeurs.addProperty("createColorR", 1f);
@@ -172,7 +171,6 @@ public class ConfigParametres {
         grille.id = "grille"; grille.label = "Grille et axes";
         grille.params = new ArrayList<>();
         grille.params.add(param("gridVisible", "Afficher la grille", "bool", 0, 0, 0));
-        grille.params.add(param("snapStep", "Pas de la grille (spd)", "float", 0.1f, 5, 0.1f));
         grille.params.add(param("magnetEnabled", "Aimantation active", "bool", 0, 0, 0));
         grille.params.add(param("magnetRadius", "Rayon d'aimantation", "float", 1f, 60f, 1f));
         grille.params.add(param("axisX", "Afficher l'axe X", "bool", 0, 0, 0));

@@ -187,7 +187,7 @@ public class App {
             editor.camera.setOrbitSpeed(cfg.getFloat("orbitSpeed"));
             editor.camera.setFront(cfg.getFloat("frontYaw"), cfg.getFloat("frontPitch"));
 
-            editor.editorUI.setGridStep(cfg.getFloat("snapStep"));
+            editor.editorUI.setGridStep(markershape.editor.measure.Measurements.toWorld(cfg.getFloat("unitStep")));
             editor.editorUI.setMagnetEnabled(cfg.getBool("magnetEnabled"));
             editor.editorUI.setMagnetRadius(cfg.getFloat("magnetRadius"));
         }

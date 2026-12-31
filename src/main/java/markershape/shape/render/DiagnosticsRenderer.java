@@ -5,8 +5,6 @@ import markershape.shape.Vertex;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.Map;
-
 /** Renders the active shape's bounding box, centre marker and RGB orientation triad. */
 public final class DiagnosticsRenderer {
     private static final float MARKER_PX = 6f;
