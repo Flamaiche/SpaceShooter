@@ -113,6 +113,38 @@ public class SelectionManager {
         refreshSelectionVisual();
     }
 
+    /** Adds a vertex to the multi-selection without opening overlay (for face tool). */
+    public void addVertexToMulti(int id) {
+        ShapeData data = renderer.getShapeData();
+        if (data == null) return;
+        if (data.vertices.get(id) == null) return;
+        multiVertices.add(id);
+        if (renderer != null) {
+            renderer.setSelectedVertex(-1);
+            renderer.setSelectedEdge(-1);
+            renderer.setMultiVertexHighlight(multiVertices);
+            renderer.setMultiEdgeHighlight(multiEdges);
+        }
+        vertexOverlay.hide();
+        edgeOverlay.hide();
+    }
+
+    /** Adds an edge to the multi-selection without opening overlay (for face tool). */
+    public void addEdgeToMulti(int id) {
+        ShapeData data = renderer.getShapeData();
+        if (data == null) return;
+        if (data.edges.get(id) == null) return;
+        multiEdges.add(id);
+        if (renderer != null) {
+            renderer.setSelectedEdge(-1);
+            renderer.setSelectedVertex(-1);
+            renderer.setMultiVertexHighlight(multiVertices);
+            renderer.setMultiEdgeHighlight(multiEdges);
+        }
+        vertexOverlay.hide();
+        edgeOverlay.hide();
+    }
+
     /** Changes the primary edge without altering the multi-selection. */
     public void makePrimaryEdge(int id) {
         ShapeData data = renderer.getShapeData();

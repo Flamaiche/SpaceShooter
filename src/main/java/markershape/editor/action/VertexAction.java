@@ -14,26 +14,29 @@ public class VertexAction {
     /** Creates the vertex action bound to the given editor context. */
     public VertexAction(Context ctx) { this.ctx = ctx; }
 
-    /** Creates a vertex at the 3D position under the cursor, applying magnet/snap first. */
+    /** Creates a vertex at the 3D position under the cursor, applying magnet/axis constraints first. */
     public void create(float mx, float my) {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        Vector3f pos = ctx.pick.getClickWorldPos(mx, my);
-        ctx.magnetIfEnabled(pos, mx, my);
-        ctx.snapIfEnabled(pos);
+        Vector3f pos = ctx.resolvePlacement(mx, my);
         createAt(pos);
     }
 
-    /** Creates a vertex at an already-resolved position (magnet/snap applied by caller). */
+    /** Creates a vertex at an already-resolved position (magnet/axis applied by caller). */
     public void createAt(Vector3f pos) {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
         ctx.undoredo.snapshot(data);
         int newId = nextVertexId(data);
-        Vertex v = new Vertex(newId, pos.x, pos.y, pos.z, 1f, 1f, 1f);
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        Vertex v = new Vertex(newId, pos.x, pos.y, pos.z,
+            cfg.getFloat("createColorR"),
+            cfg.getFloat("createColorG"),
+            cfg.getFloat("createColorB"));
         data.addVertex(v);
         ctx.selection.selectVertex(newId);
         ctx.renderer.rebuild();
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
         learngl.LogFile.logf("[MarkerShape] created vertex %d at (%.3f, %.3f, %.3f)", newId, pos.x, pos.y, pos.z);
     }
 

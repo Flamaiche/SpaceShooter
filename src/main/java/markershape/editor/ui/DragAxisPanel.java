@@ -6,8 +6,8 @@ import markershape.editor.ui.menu.BlurBackground;
 /**
  * Small floating panel that appears during a vertex drag, allowing the user
  * to set the movement axis by hovering (not clicking) one of the four buttons:
- * X, Y, Z, or Libre (free).  The axis is applied live while the LMB stays
- * held down.
+ * X, Y, Z, or Libre (free). Toggle: 1 axis = lock, 2 axes = plane. Keys X/Y/Z
+ * do the same while dragging. Applied live while the LMB stays held down.
  */
 public class DragAxisPanel extends UIElement {
 
@@ -18,10 +18,11 @@ public class DragAxisPanel extends UIElement {
     public static final float GAP = 4;
     public static final float PAD = 4;
 
-    private int axis = 0;        // 0=free, 1=X, 2=Y, 3=Z
+    private int axisMask = 0;    // bit1=X, bit2=Y, bit4=Z (0 or 7 = free)
     private boolean active;
 
     private static final String[] LABELS = {"Libre", "X", "Y", "Z"};
+    private static final int[] MASKS = {0, 1, 2, 4};
 
     /** @param res the shared UI resources used to render the panel */
     public DragAxisPanel(UIResources res) {
@@ -33,15 +34,39 @@ public class DragAxisPanel extends UIElement {
 
     /** Called each frame to position and show/hide the panel. */
     public void update(float mx, float my, boolean dragActive) {
+        boolean wasActive = active;
         active = dragActive;
         if (!dragActive) { visible = false; return; }
+        if (!wasActive) {
+            x = mx + 18;
+            y = my - PANEL_H - 8;
+            if (x < 8) x = 8;
+            if (y < 8) y = my + 18;
+        }
         visible = true;
-        x = mx + 18;
-        y = my - PANEL_H - 8;
     }
 
-    /** Sets the currently active axis (0=Libre, 1=X, 2=Y, 3=Z). */
-    public void setAxis(int axis) { this.axis = axis; }
+    /** Positions the panel at a fixed screen location (used during placement mode). */
+    public void setFixedPosition(float px, float py) {
+        this.x = px;
+        this.y = py;
+        this.visible = true;
+        this.active = true;
+    }
+
+    /** Keeps the panel inside the given screen bounds. */
+    public void clamp(int screenW, int screenH) {
+        if (!visible) return;
+        if (x + PANEL_W > screenW - 8) x = screenW - PANEL_W - 8;
+        if (y + PANEL_H > screenH - 8) y = screenH - PANEL_H - 8;
+        if (x < 8) x = 8;
+        if (y < 8) y = 8;
+    }
+
+    /** Sets the active axis mask (bit1=X, bit2=Y, bit4=Z). 7 => free. */
+    public void setAxisMask(int mask) { mask &= 7; this.axisMask = (mask == 7) ? 0 : mask; }
+    /** @return the active axis mask. */
+    public int getAxisMask() { return axisMask; }
 
     /**
      * Returns the button index (0=Libre, 1=X, 2=Y, 3=Z) under the cursor,
@@ -78,7 +103,7 @@ public class DragAxisPanel extends UIElement {
             float bx = x + PAD + i * (BTN_W + GAP);
             float by = y + PAD;
 
-            boolean selected = (i == axis);
+            boolean selected = (i == 0) ? (axisMask == 0 || axisMask == 7) : (axisMask & MASKS[i]) != 0;
             float r, g, b;
             if (selected) {
                 r = 0.4f; g = 0.85f; b = 0.5f;   // bright green for selected
@@ -97,9 +122,17 @@ public class DragAxisPanel extends UIElement {
                 tc[0] * brightness, tc[1] * brightness, tc[2] * brightness);
         }
 
-        // Label
+        // Label + active mode
         float[] tc = res.textColor();
-        float labelScale = 1.1f;
-        res.drawText("Axe:", x + PAD, y - 3, labelScale, tc[0], tc[1], tc[2]);
+        String mode = "Axe: " + modeLabel();
+        res.drawText(mode, x + PAD, y - 3, 1.1f, tc[0], tc[1], tc[2]);
+    }
+
+    private String modeLabel() {
+        if (axisMask == 0 || axisMask == 7) return "Libre";
+        boolean xA = (axisMask & 1) != 0, yA = (axisMask & 2) != 0, zA = (axisMask & 4) != 0;
+        int n = (xA?1:0)+(yA?1:0)+(zA?1:0);
+        if (n == 1) return (xA?"X":yA?"Y":"Z") + " seul";
+        return "Plan " + (xA?"X":"") + (yA?"Y":"") + (zA?"Z":"");
     }
 }

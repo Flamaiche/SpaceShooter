@@ -87,9 +87,7 @@ public class HoverManager {
             if (ctx.ui.isOverUI(mx, my) || ctx.selection.isOverOverlay(mx, my)) {
                 ctx.renderer.setPlacementGhost(false, null);
             } else {
-                Vector3f pos = ctx.pick.getClickWorldPos(mx, my);
-                ctx.magnetIfEnabled(pos, mx, my);
-                ctx.snapIfEnabled(pos);
+                Vector3f pos = ctx.resolvePlacement(mx, my);
                 ctx.selection.crosshairPos.set(pos);
                 ctx.selection.crosshairValid = true;
                 ctx.renderer.setPlacementGhost(true, pos);
@@ -129,9 +127,7 @@ public class HoverManager {
                 pts.add((p.x / p.w * 0.5f + 0.5f) * ctx.windowWidth);
                 pts.add((1f - (p.y / p.w * 0.5f + 0.5f)) * ctx.windowHeight);
             }
-            Vector3f pos = ctx.pick.getClickWorldPos(mx, my);
-            ctx.magnetIfEnabled(pos, mx, my);
-            ctx.snapIfEnabled(pos);
+            Vector3f pos = ctx.resolvePlacement(mx, my);
             p.set(pos.x, pos.y, pos.z, 1f).mul(mvp);
             if (p.w > 0) {
                 pts.add((p.x / p.w * 0.5f + 0.5f) * ctx.windowWidth);

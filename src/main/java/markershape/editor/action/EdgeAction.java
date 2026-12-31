@@ -36,6 +36,7 @@ public class EdgeAction {
         data.addEdge(edge);
         faceUtils.detectAndCreateFaces(data, a, b);
         ctx.renderer.rebuild();
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
         learngl.LogFile.logf("[MarkerShape] created edge %d: %d-%d", newId, a, b);
     }
 

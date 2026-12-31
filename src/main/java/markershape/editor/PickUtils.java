@@ -179,6 +179,77 @@ public class PickUtils {
         return (float) Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
     }
 
+    /** Fills rayOrig/rayDir with the normalized cursor ray in world space. */
+    public void getClickRay(float mx, float my, Vector3f rayOrig, Vector3f rayDir) {
+        Matrix4f invProjView = new Matrix4f(camera.getProjection());
+        invProjView.mul(camera.getViewMatrix());
+        invProjView.invert();
+
+        float ndcX = (2f * mx) / width - 1f;
+        float ndcY = 1f - (2f * my) / height;
+
+        Vector4f nearP = new Vector4f(ndcX, ndcY, -1f, 1f).mul(invProjView);
+        nearP.div(nearP.w);
+        Vector4f farP = new Vector4f(ndcX, ndcY, 1f, 1f).mul(invProjView);
+        farP.div(farP.w);
+
+        rayOrig.set(nearP.x, nearP.y, nearP.z);
+        rayDir.set(farP.x - nearP.x, farP.y - nearP.y, farP.z - nearP.z).normalize();
+    }
+
+    /**
+     * Constrains the cursor ray to the world axis or plane selected by
+     * {@code mask} and passing through {@code ref}. Unlike clamping an
+     * already-unprojected point, this intersects the ray with the real
+     * world-aligned plane (two free axes) or finds the closest point on the
+     * world-aligned line (one free axis), so placement follows the grid axes.
+     *
+     * @return the constrained world position, or null if it cannot be resolved
+     */
+    public Vector3f constrainRayToAxes(float mx, float my, int mask, Vector3f ref) {
+        mask &= 7;
+        if (mask == 0 || mask == 7 || ref == null) return null;
+
+        Vector3f orig = new Vector3f();
+        Vector3f dir = new Vector3f();
+        getClickRay(mx, my, orig, dir);
+
+        int freeCount = 0;
+        int freeAxis = -1;
+        for (int i = 0; i < 3; i++) {
+            if ((mask & (1 << i)) != 0) { freeCount++; freeAxis = i; }
+        }
+
+        if (freeCount == 2) {
+            int locked = 0;
+            for (int i = 0; i < 3; i++) if ((mask & (1 << i)) == 0) { locked = i; break; }
+            float denom = dir.get(locked);
+            if (Math.abs(denom) < 1e-6f) return null;
+            float t = (ref.get(locked) - orig.get(locked)) / denom;
+            if (t <= 1e-5f) return null;
+            Vector3f hit = new Vector3f(dir).mul(t).add(orig);
+            hit.setComponent(locked, ref.get(locked));
+            return hit;
+        }
+
+        if (freeCount == 1) {
+            Vector3f axisDir = new Vector3f();
+            axisDir.setComponent(freeAxis, 1f);
+            Vector3f w0 = new Vector3f(ref).sub(orig);
+            float b = axisDir.dot(dir);
+            float u = axisDir.dot(w0);
+            float v = dir.dot(w0);
+            float denom = 1f - b * b;
+            if (denom < 1e-6f) return null;
+            float s = (b * v - u) / denom;
+            Vector3f p = new Vector3f(axisDir).mul(s).add(ref);
+            for (int i = 0; i < 3; i++) if (i != freeAxis) p.setComponent(i, ref.get(i));
+            return p;
+        }
+
+        return null;
+    }
+
     /** Returns the world-space point under the cursor: a face intersection, or nearest point on the camera plane otherwise. */
     public Vector3f getClickWorldPos(float mx, float my) {
         Matrix4f invProjView = new Matrix4f(camera.getProjection());

@@ -19,6 +19,8 @@ public class CrosshairRenderer implements Renderer {
     private boolean visible;
     private Vector3f pos;
     private boolean showAxisX = true, showAxisY = true, showAxisZ = true;
+    // 0 = show all enabled axes (default). Non-zero bitmask (bit1=X,2=Y,4=Z) = show only these.
+    private int axisMask = 0;
     private Matrix4f lastView;
     private boolean dirty = true;
 
@@ -35,11 +37,19 @@ public class CrosshairRenderer implements Renderer {
     public void setShowAxisY(boolean v) { showAxisY = v; dirty = true; }
     /** Shows/hides the Z axis line of the crosshair. */
     public void setShowAxisZ(boolean v) { showAxisZ = v; dirty = true; }
+    /** Sets the axis constraint mask (0 = all). */
+    public void setAxisMask(int mask) { if (this.axisMask != (mask & 7)) { this.axisMask = mask & 7; dirty = true; } }
 
     /** Rebuilds and draws the axis lines when the view or crosshair state changed. */
     @Override
     public void render(Shader shader, ShapeData data, Matrix4f view, Matrix4f projection, int screenW, int screenH) {
-        if (!visible || pos == null || (!showAxisX && !showAxisY && !showAxisZ)) return;
+        boolean sx = showAxisX, sy = showAxisY, sz = showAxisZ;
+        if (axisMask != 0 && axisMask != 7) {
+            sx = sx && (axisMask & 1) != 0;
+            sy = sy && (axisMask & 2) != 0;
+            sz = sz && (axisMask & 4) != 0;
+        }
+        if (!visible || pos == null || (!sx && !sy && !sz)) return;
         boolean viewChanged = lastView == null || !lastView.equals(view);
         if (viewChanged || dirty) {
             dirty = false;
@@ -47,18 +57,15 @@ public class CrosshairRenderer implements Renderer {
             Cam cam = Cam.extract(view, projection, screenH);
             float x = pos.x, y = pos.y, z = pos.z;
             float len = 100f;
-            float half = cam.halfSize(PIXELS, cam.viewDepth(x, y, z));
+            float depth = cam.viewDepth(x, y, z);
             TriBuilder b = new TriBuilder();
+            // When constrained, draw selected axes brighter/thicker.
+            boolean constrained = axisMask != 0 && axisMask != 7;
+            float half = cam.halfSize(constrained ? PIXELS * 1.8f : PIXELS, depth);
             if (half > 0f) {
-                if (showAxisX) {
-                    b.quad(x - len, y, z, x + len, y, z, 0, 1, 0, half, 1f, 0f, 0f);
-                }
-                if (showAxisY) {
-                    b.quad(x, y - len, z, x, y + len, z, 0, 0, 1, half, 0f, 1f, 0f);
-                }
-                if (showAxisZ) {
-                    b.quad(x, y, z - len, x, y, z + len, 0, 1, 0, half, 0f, 0f, 1f);
-                }
+                if (sx) b.quad(x - len, y, z, x + len, y, z, 0, 1, 0, half, 1f, 0.15f, 0.15f);
+                if (sy) b.quad(x, y - len, z, x, y + len, z, 0, 0, 1, half, 0.2f, 1f, 0.2f);
+                if (sz) b.quad(x, y, z - len, x, y, z + len, 0, 1, 0, half, 0.25f, 0.45f, 1f);
             }
             tri.rebuild(b.isEmpty() ? null : b.toFloats());
         }

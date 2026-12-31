@@ -87,7 +87,7 @@ public class Editor {
         ctx.help = new markershape.editor.ui.overlay.HelpOverlay(uiResources);
         input = new InputManager(ctx, hover, vertex, edge, del, io, tools, camera, uiResources);
         editorUI.toolParams.bindSettings(ctx.toolSettings);
-        editorUI.setToolCallbacks(this::applyDupli, this::applyPrimitive, this::applyPrefab);
+        editorUI.setToolCallbacks(this::applyDupli, this::applyMove, this::applyPrimitive, this::applyPrefab);
 
         vertexOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(renderer.getShapeData()));
         edgeOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(renderer.getShapeData()));
@@ -114,6 +114,11 @@ public class Editor {
         java.util.List<Integer> verts = new java.util.ArrayList<>(tools.activeVertices());
         float[] d = ctx.toolSettings.dupliDelta();
         tools.dupliTranslate(verts, d[0], d[1], d[2], ctx.toolSettings.dupliCount);
+    }
+
+    private void applyMove() {
+        float[] d = ctx.toolSettings.dupliDelta();
+        tools.translateAll(d[0], d[1], d[2]);
     }
 
     private void applyPrimitive(String kind) {

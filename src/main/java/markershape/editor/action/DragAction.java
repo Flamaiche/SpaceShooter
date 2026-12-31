@@ -18,10 +18,10 @@ public class DragAction {
     public final org.joml.Vector3f dragOrigPos = new org.joml.Vector3f();
     public float dragNdcZ;
     /**
-     * Movement constraint while dragging, projected onto the screen plane:
-     * 0 = free, 1 = X axis only, 2 = Y axis only, 3 = Z axis only.
+     * Movement constraint while dragging (bitmask): bit1=X, bit2=Y, bit4=Z.
+     * 0 (or 7) = free, single bit = axis only, two bits = plane (two axes).
      */
-    public int axis = 0;
+    public int axisMask = 0;
 
     private final ArrayList<Integer> group = new ArrayList<>();
     private final HashMap<Integer, Vector3f> origins = new HashMap<>();
@@ -56,7 +56,7 @@ public class DragAction {
         dragStartMX = mx;
         dragStartMY = my;
         dragOrigPos.set(v.x, v.y, v.z);
-        axis = 0;
+        axisMask = 0;
         ctx.selection.crosshairPos.set(v.x, v.y, v.z);
         ctx.selection.crosshairValid = true;
         Vector4f clip = new Vector4f(v.x, v.y, v.z, 1f)
@@ -69,17 +69,35 @@ public class DragAction {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null || dragVertexId < 0) return;
 
-        org.joml.Vector3f startWorld = ctx.pick.unprojectAtDepth((float) dragStartMX, (float) dragStartMY, dragNdcZ);
-        org.joml.Vector3f curWorld = ctx.pick.unprojectAtDepth(mx, my, dragNdcZ);
-        float dx = curWorld.x - startWorld.x;
-        float dy = curWorld.y - startWorld.y;
-        float dz = curWorld.z - startWorld.z;
-        if (axis >= 1 && axis <= 3) {
-            float ax = axis == 1 ? 1f : 0f;
-            float ay = axis == 2 ? 1f : 0f;
-            float az = axis == 3 ? 1f : 0f;
-            float proj = dx * ax + dy * ay + dz * az;
-            dx = proj * ax; dy = proj * ay; dz = proj * az;
+        float dx, dy, dz;
+        if (axisMask != 0 && axisMask != 7) {
+            org.joml.Vector3f p = ctx.pick.constrainRayToAxes(mx, my, axisMask, dragOrigPos);
+            if (p != null) {
+                dx = p.x - dragOrigPos.x;
+                dy = p.y - dragOrigPos.y;
+                dz = p.z - dragOrigPos.z;
+            } else {
+                org.joml.Vector3f startWorld = ctx.pick.unprojectAtDepth((float) dragStartMX, (float) dragStartMY, dragNdcZ);
+                org.joml.Vector3f curWorld = ctx.pick.unprojectAtDepth(mx, my, dragNdcZ);
+                dx = curWorld.x - startWorld.x;
+                dy = curWorld.y - startWorld.y;
+                dz = curWorld.z - startWorld.z;
+                boolean mxA = (axisMask & 1) != 0;
+                boolean myA = (axisMask & 2) != 0;
+                boolean mzA = (axisMask & 4) != 0;
+                if (mxA && !myA && !mzA) { dy = 0; dz = 0; }
+                else if (!mxA && myA && !mzA) { dx = 0; dz = 0; }
+                else if (!mxA && !myA && mzA) { dx = 0; dy = 0; }
+                else if (mxA && myA && !mzA) { dz = 0; }
+                else if (mxA && !myA && mzA) { dy = 0; }
+                else if (!mxA && myA && mzA) { dx = 0; }
+            }
+        } else {
+            org.joml.Vector3f startWorld = ctx.pick.unprojectAtDepth((float) dragStartMX, (float) dragStartMY, dragNdcZ);
+            org.joml.Vector3f curWorld = ctx.pick.unprojectAtDepth(mx, my, dragNdcZ);
+            dx = curWorld.x - startWorld.x;
+            dy = curWorld.y - startWorld.y;
+            dz = curWorld.z - startWorld.z;
         }
         for (int gid : group) {
             Vertex gv = data.vertices.get(gid);
@@ -87,7 +105,6 @@ public class DragAction {
             Vector3f o = origins.get(gid);
             if (o == null) continue;
             org.joml.Vector3f p = new org.joml.Vector3f(o.x + dx, o.y + dy, o.z + dz);
-            ctx.snapIfEnabled(p);
             gv.x = p.x; gv.y = p.y; gv.z = p.z;
         }
         Vertex v = data.vertices.get(dragVertexId);
