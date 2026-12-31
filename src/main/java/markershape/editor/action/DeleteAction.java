@@ -18,7 +18,7 @@ public class DeleteAction {
     public void deleteSelected() {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         java.util.TreeSet<Integer> vv = new java.util.TreeSet<>(ctx.selection.multiVertices);
         if (vv.isEmpty() && ctx.selection.selectedVertex >= 0) vv.add(ctx.selection.selectedVertex);
         java.util.TreeSet<Integer> ee = new java.util.TreeSet<>(ctx.selection.multiEdges);
@@ -37,7 +37,7 @@ public class DeleteAction {
     public void deleteVertexFromOverlay() {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         if (ctx.selection.selectedVertex >= 0) {
             data.removeVertex(ctx.selection.selectedVertex);
             faceUtils.cleanupFaces(data);
@@ -51,7 +51,7 @@ public class DeleteAction {
     public void deleteEdgeFromOverlay() {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         if (ctx.selection.selectedEdge >= 0) {
             data.removeEdge(ctx.selection.selectedEdge);
             faceUtils.cleanupFaces(data);

@@ -148,6 +148,78 @@ public final class LayerStack {
         return out;
     }
 
+    /** Creates a deep snapshot of the whole stack for undo/redo. */
+    public Snapshot snapshot() {
+        Snapshot s = new Snapshot();
+        s.activeIndex = activeIndex;
+        s.nextId = nextId;
+        for (Layer l : layers) s.layers.add(l.copy(l.id, l.name));
+        return s;
+    }
+
+    /** Replaces the whole stack with a deep copy of the given snapshot. */
+    public void restore(Snapshot s) {
+        layers.clear();
+        for (Layer l : s.layers) layers.add(l.copy(l.id, l.name));
+        activeIndex = Math.max(0, Math.min(s.activeIndex, layers.size() - 1));
+        nextId = s.nextId;
+    }
+
+    /** Deep snapshot of all layers, active index and id counter. */
+    public static final class Snapshot {
+        public final List<Layer> layers = new ArrayList<>();
+        public int activeIndex;
+        public int nextId;
+    }
+
+    /** Merges the source layer into the destination layer and removes the source. */
+    public boolean merge(int source, int dest) {
+        Layer src = get(source), dst = get(dest);
+        if (src == null || dst == null || source == dest || src.data == null || dst.data == null) return false;
+        int vOff = dst.data.vertices.isEmpty() ? 0
+            : java.util.Collections.max(dst.data.vertices.keySet());
+        int eOff = dst.data.edges.isEmpty() ? 0
+            : java.util.Collections.max(dst.data.edges.keySet());
+        for (Vertex v : src.data.vertices.values()) {
+            Vertex nv = v.copy();
+            nv.id = v.id + vOff;
+            dst.data.addVertex(nv);
+        }
+        for (Edge e : src.data.edges.values()) {
+            Edge ne = e.copy();
+            ne.id = e.id + eOff;
+            ne.a += vOff; ne.b += vOff;
+            dst.data.addEdge(ne);
+        }
+        for (Face f : src.data.faces) {
+            Face nf = f.copy();
+            nf.a += vOff; nf.b += vOff; nf.c += vOff;
+            dst.data.faces.add(nf);
+        }
+        for (ConstructionLine cl : src.constructionLines) {
+            ConstructionLine nl = cl.copy();
+            nl.ax += vOff; nl.bx += vOff;
+            dst.constructionLines.add(nl);
+        }
+        remove(source);
+        activeIndex = layers.indexOf(dst);
+        return true;
+    }
+
+    /** Translates all vertices and construction lines of one layer. */
+    public boolean translate(int index, float dx, float dy, float dz) {
+        Layer l = get(index);
+        if (l == null || l.data == null) return false;
+        for (Vertex v : l.data.vertices.values()) {
+            v.x += dx; v.y += dy; v.z += dz;
+        }
+        for (ConstructionLine cl : l.constructionLines) {
+            cl.ax += dx; cl.ay += dy; cl.az += dz;
+            cl.bx += dx; cl.by += dy; cl.bz += dz;
+        }
+        return true;
+    }
+
     /** Resets to a single layer wrapping the given data. */
     public void resetSingle(ShapeData data) {
         layers.clear();

@@ -89,8 +89,8 @@ public class Editor {
         editorUI.toolParams.bindSettings(ctx.toolSettings);
         editorUI.setToolCallbacks(this::applyDupli, this::applyMove, this::applyPrimitive, this::applyPrefab);
 
-        vertexOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(renderer.getShapeData()));
-        edgeOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(renderer.getShapeData()));
+        vertexOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(ctx.layers));
+        edgeOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(ctx.layers));
         vertexOverlay.setEditCallback(() -> {
             renderer.rebuild();
             if (selection.selectedVertex >= 0) {

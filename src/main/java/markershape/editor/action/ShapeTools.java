@@ -118,7 +118,7 @@ public class ShapeTools {
             System.out.println("[MarkerShape] rien a dupliquer (selectionnez des sommets)");
             return;
         }
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         float off = Math.max(bboxSize(data) * 0.05f, 0.05f);
         HashMap<Integer, Integer> map = new HashMap<>();
         for (int id : verts) {
@@ -155,7 +155,7 @@ public class ShapeTools {
             System.out.println("[MarkerShape] fusionner demande au moins 2 sommets selectionnes");
             return;
         }
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         int keep = verts.first();
         Vertex k = data.vertices.get(keep);
         if (k == null) return;
@@ -218,7 +218,7 @@ public class ShapeTools {
         Vertex va = data.vertices.get(e.a);
         Vertex vb = data.vertices.get(e.b);
         if (va == null || vb == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
 
         int mid = nextVertexId(data);
         data.addVertex(new Vertex(mid,
@@ -267,7 +267,7 @@ public class ShapeTools {
         Vertex va = data.vertices.get(e.a);
         Vertex vb = data.vertices.get(e.b);
         if (va == null || vb == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
 
         Vector3f dir = extrudeDirection(data, e);
         float len = new Vector3f(vb.x - va.x, vb.y - va.y, vb.z - va.z).length();
@@ -343,7 +343,7 @@ public class ShapeTools {
             System.out.println("[MarkerShape] les aretes selectionnees ne forment pas une seule boucle fermee");
             return;
         }
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         int v0 = loop.get(0);
         int added = 0;
         for (int i = 1; i + 1 < loop.size(); i++) {
@@ -451,7 +451,7 @@ public class ShapeTools {
             cancelFaceFromSelection();
             return 0;
         }
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         TreeSet<Integer> removedEdges = activeEdges();
         int v0 = ctx.faceSelectLoop.get(0);
         int added = 0;
@@ -558,7 +558,7 @@ public class ShapeTools {
         if (scope == 0) {
             TreeSet<Integer> verts = activeVertices();
             if (verts.isEmpty()) return;
-            ctx.undoredo.snapshot(data);
+            ctx.undoredo.snapshot(ctx.layers);
             for (int id : verts) {
                 Vertex v = data.vertices.get(id);
                 if (v == null) continue;
@@ -567,7 +567,7 @@ public class ShapeTools {
         } else if (scope == 2) {
             for (markershape.editor.layer.Layer l : ctx.layers.layers()) {
                 if (l.data == null || l.data.vertices.isEmpty()) continue;
-                ctx.undoredo.snapshot(l.data);
+                ctx.undoredo.snapshot(ctx.layers);
                 for (Vertex v : l.data.vertices.values()) {
                     v.x += dx; v.y += dy; v.z += dz;
                 }
@@ -575,7 +575,7 @@ public class ShapeTools {
             markershape.editor.layer.Layer active = ctx.layers.active();
             ctx.renderer.setShapeData(active.data);
         } else {
-            ctx.undoredo.snapshot(data);
+            ctx.undoredo.snapshot(ctx.layers);
             for (Vertex v : data.vertices.values()) {
                 v.x += dx;
                 v.y += dy;
@@ -640,7 +640,7 @@ public class ShapeTools {
         }
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         float off = Math.max(bboxSize(data) * 0.05f, 0.05f);
         ArrayList<Integer> newIds = new ArrayList<>();
         for (Vertex cv : clipVerts) {
@@ -671,7 +671,7 @@ public class ShapeTools {
                                float dx, float dy, float dz, int count) {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null || selectionIds == null || selectionIds.isEmpty() || count < 1) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
         float r = cfg.getFloat("createColorR"), g = cfg.getFloat("createColorG"), b = cfg.getFloat("createColorB");
         List<Integer> allNew = new ArrayList<>();
@@ -727,7 +727,7 @@ public class ShapeTools {
         }
         if (n == 0) return;
         cx /= n; cy /= n; cz /= n;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         int newId = nextVertexId(data);
         markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
         data.addVertex(new Vertex(newId, cx, cy, cz,
@@ -749,7 +749,7 @@ public class ShapeTools {
     public String cleanupShape() {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return "pas de forme chargee";
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
 
         int orphans = removeOrphanVertices(data);
         int isolated = 0;

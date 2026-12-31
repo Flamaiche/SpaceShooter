@@ -26,7 +26,7 @@ public class VertexAction {
     public void createAt(Vector3f pos) {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         int newId = nextVertexId(data);
         markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
         Vertex v = new Vertex(newId, pos.x, pos.y, pos.z,
@@ -54,7 +54,7 @@ public class VertexAction {
         if (data == null) return;
         Vertex src = data.vertices.get(sourceId);
         if (src == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         int newId = nextVertexId(data);
         Vertex v = new Vertex(newId, src.x, src.y, src.z, src.r, src.g, src.b);
         data.addVertex(v);

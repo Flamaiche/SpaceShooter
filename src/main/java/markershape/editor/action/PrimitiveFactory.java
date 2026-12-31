@@ -84,7 +84,7 @@ public final class PrimitiveFactory {
         if (pts.size() > MAX_VERTICES) return false;
         if (data.vertices.size() + pts.size() > MAX_VERTICES + 256) return false;
 
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
         float r = cfg.getFloat("createColorR"), g = cfg.getFloat("createColorG"), b = cfg.getFloat("createColorB");
 
@@ -119,7 +119,7 @@ public final class PrimitiveFactory {
         }
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return false;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         int baseVid = nextVertexId(data), baseEid = nextEdgeId(data);
         java.util.HashMap<Integer, Integer> map = new java.util.HashMap<>();
         for (Vertex v : prefab.vertices.values()) {

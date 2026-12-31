@@ -20,7 +20,7 @@ public class EdgeAction {
     public void create(int a, int b) {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null || a == b) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         for (Edge e : data.edges.values()) {
             if ((e.a == a && e.b == b) || (e.a == b && e.b == a)) {
                 System.out.println("[MarkerShape] edge " + a + "-" + b + " already exists (id=" + e.id + ")");

@@ -35,7 +35,7 @@ public class DragAction {
     public void start(int id, float mx, float my) {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         Vertex v = data.vertices.get(id);
         if (v == null) return;
 

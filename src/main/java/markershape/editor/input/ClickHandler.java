@@ -304,7 +304,7 @@ public class ClickHandler {
             if (ctx.chainStartVertex >= 0 && ctx.chainEdgesCreated == 0) {
                 ShapeData data = ctx.renderer.getShapeData();
                 if (data != null && data.vertices.get(ctx.chainStartVertex) != null) {
-                    ctx.undoredo.snapshot(data);
+                    ctx.undoredo.snapshot(ctx.layers);
                     data.removeVertex(ctx.chainStartVertex);
                     ctx.renderer.rebuild();
                 }
@@ -325,26 +325,22 @@ public class ClickHandler {
     /** Deletes the currently selected vertices or edges. */
     public void deleteSelected() { del.deleteSelected(); }
 
-    /** Applies one undo step, restoring the previous shape and selection. */
+    /** Applies one undo step, restoring the previous layer stack and selection. */
     public void undo() {
-        var cur = ctx.renderer.getShapeData();
-        if (cur == null) return;
         int sv = ctx.selection.selectedVertex, se = ctx.selection.selectedEdge;
-        var prev = ctx.undoredo.undo(cur);
-        if (prev != null) {
-            io.loadShapeData(prev);
+        if (ctx.undoredo.undo(ctx.layers)) {
+            io.syncActiveLayer();
+            ctx.selection.reset();
             restoreSelection(sv, se);
         }
     }
 
-    /** Applies one redo step, restoring the next shape and selection. */
+    /** Applies one redo step, restoring the next layer stack and selection. */
     public void redo() {
-        var cur = ctx.renderer.getShapeData();
-        if (cur == null) return;
         int sv = ctx.selection.selectedVertex, se = ctx.selection.selectedEdge;
-        var next = ctx.undoredo.redo(cur);
-        if (next != null) {
-            io.loadShapeData(next);
+        if (ctx.undoredo.redo(ctx.layers)) {
+            io.syncActiveLayer();
+            ctx.selection.reset();
             restoreSelection(sv, se);
         }
     }
@@ -398,7 +394,7 @@ public class ClickHandler {
     public void closeTrace() {
         if (ctx.renderer.getShapeData() == null) return;
         if (ctx.traceVertices.size() < 3) { ctx.exitModes(); ctx.ui.setActiveMode(-1); return; }
-        ctx.undoredo.snapshot(ctx.renderer.getShapeData());
+        ctx.undoredo.snapshot(ctx.layers);
         int added = tools.closeTraceLoop(ctx.traceVertices);
         ctx.renderer.rebuild();
         int n = ctx.traceVertices.size();
@@ -454,7 +450,7 @@ public class ClickHandler {
     public void confirmFaceTool() {
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null || ctx.traceVertices.size() < 3) return;
-        ctx.undoredo.snapshot(data);
+        ctx.undoredo.snapshot(ctx.layers);
         int n = ctx.traceVertices.size();
         // créer les arêtes manquantes entre sommets consécutifs
         for (int i = 0; i < n; i++) {
