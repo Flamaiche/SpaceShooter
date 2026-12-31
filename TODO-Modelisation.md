@@ -97,7 +97,7 @@
 - [x] Outil pour placer des **lignes/droites de construction** (non affectives, n'impactent pas la géométrie/export).
 - [x] L'utilisateur peut créer ses propres lignes de construction pour s'aider.
 - [x] Visibles comme guides (style différent des arêtes réelles), masquables, supprimables.
-- [ ] Utilisables comme références (snap/alignement/parallèle/perpendiculaire).
+- [x] Utilisables comme références (snap/alignement/parallèle/perpendiculaire).
 - [x] **Propres au layer** (enregistrées avec le layer) ; suivent la même règle de visibilité : **fantôme / visibles seulement dans le layer précis**.
 
 ## 6.7 Placement / contraintes avancées (confort)

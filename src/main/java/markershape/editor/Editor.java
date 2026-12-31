@@ -76,6 +76,7 @@ public class Editor {
         editorUI.setFilterCallback(this::applyFilterSettings);
         ctx.ui = editorUI;
         editorUI.multiSelection.bind(ctx);
+        pick.setLayers(ctx.layers);
         editorUI.layerPanel.bind(ctx.layers, this::onLayersChanged,
             () -> ctx.undoredo.snapshot(ctx.layers), this::onLayerAction);
 

@@ -1,5 +1,7 @@
 package markershape.editor;
 
+import markershape.editor.layer.ConstructionLine;
+import markershape.editor.layer.LayerStack;
 import markershape.shape.Edge;
 import markershape.shape.Face;
 import markershape.shape.ShapeData;
@@ -20,6 +22,7 @@ import static org.lwjgl.opengl.GL11.*;
 public class PickUtils {
     private ShapeRenderer renderer;
     private EditorCamera camera;
+    private LayerStack layers;
     private int width, height;
 
     private final FloatBuffer depthBuf = BufferUtils.createFloatBuffer(1);
@@ -28,6 +31,8 @@ public class PickUtils {
     public void setRenderer(ShapeRenderer r) { this.renderer = r; }
     /** Sets the camera used for view/projection transforms. */
     public void setCamera(EditorCamera c) { this.camera = c; }
+    /** Sets the layer stack used to access construction guides. */
+    public void setLayers(LayerStack stack) { this.layers = stack; }
     /** Sets the screen size in pixels used for coordinate conversions. */
     public void setSize(int w, int h) { width = w; height = h; }
     /** Returns the editor camera in use. */
@@ -371,7 +376,7 @@ public class PickUtils {
         public MagnetTarget(Vector3f pos, String label) { this.pos = pos; this.label = label; }
     }
 
-    /** Finds the nearest vertex, edge midpoint or face centre within radiusPx. */
+    /** Finds the nearest vertex, edge midpoint, face centre or construction guide within radiusPx. */
     public MagnetTarget findMagnetTarget(float mx, float my, float radiusPx) {
         if (!renderer.hasShape()) return null;
         ShapeData data = renderer.getShapeData();
@@ -411,6 +416,30 @@ public class PickUtils {
             float sy = (1f - (p.y / p.w * 0.5f + 0.5f)) * height;
             float d = (sx - mx) * (sx - mx) + (sy - my) * (sy - my);
             if (d < best) { best = d; hit = new MagnetTarget(new Vector3f(x, y, z), "Centre"); }
+        }
+        if (layers != null) {
+        for (ConstructionLine g : layers.active().constructionLines) {
+            p.set(g.ax, g.ay, g.az, 1f).mul(mvp);
+            if (p.w <= 0) continue;
+            float ax = (p.x / p.w * 0.5f + 0.5f) * width;
+            float ay = (1f - (p.y / p.w * 0.5f + 0.5f)) * height;
+            p.set(g.bx, g.by, g.bz, 1f).mul(mvp);
+            if (p.w <= 0) continue;
+            float bx = (p.x / p.w * 0.5f + 0.5f) * width;
+            float by = (1f - (p.y / p.w * 0.5f + 0.5f)) * height;
+            float dx = bx - ax, dy = by - ay;
+            float len2 = dx * dx + dy * dy;
+            float u = len2 > 1e-6f ? Math.max(0f, Math.min(1f, ((mx - ax) * dx + (my - ay) * dy) / len2)) : 0f;
+            float sx = ax + u * dx, sy = ay + u * dy;
+            float d = (sx - mx) * (sx - mx) + (sy - my) * (sy - my);
+            if (d < best) {
+                best = d;
+                hit = new MagnetTarget(new Vector3f(
+                    g.ax + u * (g.bx - g.ax),
+                    g.ay + u * (g.by - g.ay),
+                    g.az + u * (g.bz - g.az)), "Guide");
+            }
+        }
         }
         return hit;
     }
