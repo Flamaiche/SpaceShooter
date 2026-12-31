@@ -114,6 +114,7 @@ public class ClickHandler {
         if (ctx.ui.prefabs.contains(mx, my)) { ctx.ui.prefabs.click(mx, my); return; }
         if (ctx.ui.toolParams.contains(mx, my)) { ctx.ui.toolParams.click(mx, my); return; }
         if (ctx.ui.layerPanel.contains(mx, my)) { ctx.ui.layerPanel.click(mx, my); return; }
+        if (ctx.ui.multiSelection.contains(mx, my)) { ctx.ui.multiSelection.click(mx, my); return; }
         if (ctx.ui.isSaveClicked(mx, my)) { io.save(); return; }
         if (ctx.ui.isQuitClicked(mx, my)) {
             ctx.ui.showConfirmSave();

@@ -75,6 +75,7 @@ public class Editor {
             () -> org.lwjgl.glfw.GLFW.glfwSetWindowShouldClose(window, true));
         editorUI.setFilterCallback(this::applyFilterSettings);
         ctx.ui = editorUI;
+        editorUI.multiSelection.bind(ctx);
         editorUI.layerPanel.bind(ctx.layers, this::onLayersChanged,
             () -> ctx.undoredo.snapshot(ctx.layers), this::onLayerAction);
 
@@ -399,6 +400,8 @@ private float[] bounds(markershape.shape.ShapeData data) {
         editorUI.setMeasureLines(markershape.editor.measure.Measurements.lines(
             ctx, input.getMouseX(), input.getMouseY()));
         editorUI.entityList.setData(ctx.renderer.getShapeData());
+        editorUI.multiSelection.setPosition(markershape.editor.ui.EditorUI.PAD,
+            editorUI.layerPanel.y + editorUI.layerPanel.h + 6);
         editorUI.render(currentFile);
 
         if (ctx.selection.vertexOverlay.isVisible()) {

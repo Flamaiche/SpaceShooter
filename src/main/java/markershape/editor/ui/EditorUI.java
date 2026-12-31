@@ -42,6 +42,7 @@ public class EditorUI extends Panel {
     public final OriginPanel origin;
     public final ColorPanel color;
     public final LayerPanel layerPanel;
+    public final markershape.editor.ui.control.MultiSelectionPanel multiSelection;
     public final ToolParamsPanel toolParams;
     public final PrefabPanel prefabs;
     private Runnable onDupliAction, onMoveAction;
@@ -80,6 +81,7 @@ public class EditorUI extends Panel {
         origin = new OriginPanel(res);
         color = new ColorPanel(res);
         layerPanel = new LayerPanel(res);
+        multiSelection = new markershape.editor.ui.control.MultiSelectionPanel(res);
         prefabs = new PrefabPanel(res,
             name -> { if (onPrefabAction != null) onPrefabAction.accept(name); },
             () -> { }, null);
@@ -147,6 +149,7 @@ public class EditorUI extends Panel {
         addChild(origin);
         addChild(color);
         addChild(layerPanel);
+        addChild(multiSelection);
         addChild(toolParams);
         addChild(prefabs);
         addChild(confirmSave);
@@ -173,6 +176,7 @@ public class EditorUI extends Panel {
         color.setSize(w, h);
         layerPanel.setPosition(PAD, 172);
         layerPanel.setAvailableHeight(Math.max(120, h * 58f / 100f - 180f));
+        multiSelection.setPosition(PAD, layerPanel.y + layerPanel.h + 6);
 
         float lx = PAD;
         float ly = PAD;
@@ -345,6 +349,7 @@ public class EditorUI extends Panel {
         if (confirmDelete.contains(mx, my)) return true;
         if (entityList.contains(mx, my)) return true;
         if (layerPanel.contains(mx, my)) return true;
+        if (multiSelection.contains(mx, my)) return true;
         if (color.contains(mx, my)) return true;
         if (toolParams.contains(mx, my)) return true;
         if (prefabs.contains(mx, my)) return true;
