@@ -142,7 +142,7 @@ public final class ToolParamsPanel extends Panel {
             x0 + 140, y0 + 32, 0.95f, r, g, b);
         res.drawText("Pas", x0 + 8, y0 + 58, 0.95f, r, g, b);
         res.drawText("-", x0 + 18, y0 + 58, 1.1f, r, g, b);
-        res.drawText((long) settings.dupliStepUnits + " u", x0 + 60, y0 + 58, 0.95f, r, g, b);
+        res.drawText((long) settings.dupliStepUnits + " spd", x0 + 60, y0 + 58, 0.95f, r, g, b);
         res.drawText("+", x0 + 152, y0 + 58, 1.1f, r, g, b);
         res.drawText("Nombre", x0 + 8, y0 + 82, 0.95f, r, g, b);
         res.drawText("-", x0 + 18, y0 + 82, 1.1f, r, g, b);
@@ -156,7 +156,7 @@ public final class ToolParamsPanel extends Panel {
         res.drawText("[Cylindre]", x0 + 188, y0 + 152, 0.9f, r, g, b);
         res.drawText("Taille", x0 + 8, y0 + 176, 0.95f, r, g, b);
         res.drawText("-", x0 + 18, y0 + 176, 1.1f, r, g, b);
-        res.drawText((long) settings.primitiveSizeUnits + " u", x0 + 60, y0 + 176, 0.95f, r, g, b);
+        res.drawText((long) settings.primitiveSizeUnits + " spd", x0 + 60, y0 + 176, 0.95f, r, g, b);
         res.drawText("+", x0 + 152, y0 + 176, 1.1f, r, g, b);
         res.drawText("Importer un prefab (.json, <=32 sommets)", x0 + 14, y0 + 205, 0.9f, r, g, b);
         res.drawText("Déplacer l'ensemble :", x0 + 8, y0 + 230, 0.85f, r, g, b);

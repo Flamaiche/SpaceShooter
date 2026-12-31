@@ -72,7 +72,7 @@ public final class Measurements {
 
         Vector3f cursor = ctx.isInMode() ? ctx.resolvePlacement(mx, my) : ctx.pick.getClickWorldPos(mx, my);
         if (cursor == null) cursor = new Vector3f();
-        out.add("MESURES  (base " + (long) baseUnit() + " u | pas " + (long) stepUnits() + " u)");
+        out.add("MESURES  (base " + (long) baseUnit() + " spd | pas " + (long) stepUnits() + " spd)");
         out.add("Curseur  " + fmt(cursor.x, cursor.y, cursor.z));
 
         ShapeData data = ctx.renderer.getShapeData();

@@ -144,6 +144,9 @@ public class Editor {
         boolean[] fv = editorUI.getFilterValues();
         float[] sv = editorUI.getSliderValues();
         ShapeIO.applyFilters(renderer, fv, sv);
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        cfg.setBool("floorVisible", editorUI.filter.isFloorVisible());
+        cfg.setFloat("unitStep", sv[3]);
     }
 
     /** Updates the window size in the editor, picker, renderer, and UI. */

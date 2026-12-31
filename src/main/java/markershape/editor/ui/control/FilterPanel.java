@@ -1,6 +1,7 @@
 package markershape.editor.ui.control;
 
 import markershape.config.ConfigParametres;
+import markershape.editor.measure.Measurements;
 import markershape.editor.ui.Panel;
 import markershape.editor.ui.UIResources;
 import markershape.editor.ui.menu.BlurBackground;
@@ -12,14 +13,15 @@ import markershape.editor.ui.menu.BlurBackground;
 public class FilterPanel extends Panel {
     private boolean filterOpen;
 
-    public String[] filterLabels = {"Faces", "Arêtes", "Sommets", "Axe X", "Axe Y", "Axe Z", "Aimanter aux sommets", "Flèche de direction"};
-    public boolean[] filterValues = {true, true, true, true, true, true, false, true};
+    public String[] filterLabels = {"Faces", "Arêtes", "Sommets", "Axe X", "Axe Y", "Axe Z", "Aimanter aux sommets", "Flèche de direction", "Sol (plan de référence)"};
+    public boolean[] filterValues = {true, true, true, true, true, true, false, true,
+        ConfigParametres.get().getBool("floorVisible")};
 
-    public String[] sliderLabels = {"Taille des points", "Épaisseur des lignes", "Opacité des faces", "Pas de la grille"};
-    public float[] sliderValues = {5f, 3f, 1f, 1f};
-    private float[] sliderMin = {1f, 1f, 0f, 0.1f};
-    private float[] sliderMax = {20f, 10f, 1f, 5f};
-    private float[] sliderStep = {1f, 0.5f, 0.05f, 0.1f};
+    public String[] sliderLabels = {"Taille des points", "Épaisseur des lignes", "Opacité des faces", "Pas de la grille (spd)"};
+    public float[] sliderValues = {5f, 3f, 1f, Measurements.stepUnits()};
+    private float[] sliderMin = {1f, 1f, 0f, 64f};
+    private float[] sliderMax = {20f, 10f, 1f, 512f};
+    private float[] sliderStep = {1f, 0.5f, 0.05f, 64f};
 
     public static final int CHECKBOX_H = 20;
     public static final int SLIDER_H = 36;
@@ -132,7 +134,8 @@ public class FilterPanel extends Panel {
 
         for (int i = 0; i < sliderLabels.length; i++) {
             float iy = sliderItemY(i);
-            String valStr = String.format("%." + SLIDER_DECIMALS + "f", sliderValues[i]);
+            String valStr = i == 3 ? String.format("%d spd", (long) sliderValues[i])
+                : String.format("%." + SLIDER_DECIMALS + "f", sliderValues[i]);
             res.drawText(sliderLabels[i], x + 10, iy + 2, 1.1f, tR, tG, tB);
             res.drawText(valStr, x + VAL_X, iy + 18, 1.1f, tR, tG, tB);
             res.drawText("[-]", x + MINUS_X, iy + 18, 1.1f, tR, tG, tB);
@@ -180,10 +183,17 @@ public class FilterPanel extends Panel {
         return -1;
     }
 
-    /** @return the grid spacing. */
-    public float getGridStep() { return sliderValues[3]; }
-    /** Sets the grid spacing. */
-    public void setGridStep(float v) { sliderValues[3] = v; }
+    /** @return the grid spacing in world units. */
+    public float getGridStep() { return Measurements.toWorld(sliderValues[3]); }
+    /** Sets the grid spacing from world units. */
+    public void setGridStep(float v) {
+        sliderValues[3] = Math.max(sliderMin[3], Math.min(sliderMax[3],
+            Math.round(Measurements.toUnits(v) / sliderStep[3]) * sliderStep[3]));
+    }
+    /** @return true if the reference floor is shown. */
+    public boolean isFloorVisible() { return filterValues[8]; }
+    /** Shows/hides the reference floor. */
+    public void setFloorVisible(boolean v) { filterValues[8] = v; }
     /** @return true if vertex magnet capture is enabled. */
     public boolean isMagnetEnabled() { return filterValues[6]; }
     /** Enables or disables vertex magnet capture. */

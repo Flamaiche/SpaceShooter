@@ -24,7 +24,9 @@ public class ShapeIO {
         renderer.setPointSize(sv[0]);
         renderer.setLineWidth(sv[1]);
         renderer.setFaceAlpha(sv[2]);
-        renderer.setGridStep(sv[3]);
+        renderer.setGridStep(markershape.editor.measure.Measurements.toWorld(sv[3]));
+        renderer.setFloorVisible(fv.length > 8 ? fv[8] : true);
+        renderer.setFloorAlpha(markershape.config.ConfigParametres.get().getFloat("floorAlpha"));
     }
 
     /** Saves all layers (editor format) under the context's current filename, if any. */

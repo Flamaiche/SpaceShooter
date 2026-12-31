@@ -519,6 +519,10 @@ public class ShapeRenderer {
 
     /** Sets the grid spacing used by the grid renderer. */
     public void setGridStep(float step) { grid.setGridStep(step); }
+    /** Shows/hides the reference floor plane. */
+    public void setFloorVisible(boolean v) { grid.setFloorVisible(v); }
+    /** Sets the floor tint intensity. */
+    public void setFloorAlpha(float v) { grid.setFloorAlpha(v); }
     /** Shows/hides the grid. */
     public void setGridVisible(boolean v) { grid.setGridVisible(v); }
     /** Shows/hides the local grid for the active axis/plane constraint. */

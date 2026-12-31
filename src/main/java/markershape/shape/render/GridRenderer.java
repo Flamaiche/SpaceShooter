@@ -1,6 +1,8 @@
 package markershape.shape.render;
 
 import org.joml.Matrix4f;
+
+import static org.lwjgl.opengl.GL11.glDepthMask;
 import org.joml.Vector3f;
 
 /** Renders the editor grid and axis lines as real triangles via the engine. */
@@ -10,6 +12,9 @@ public class GridRenderer {
     private static final float CONSTRAINT_EXTENT = 10f;
 
     private final TriShape tri = new TriShape();
+    private final TriShape floorTri = new TriShape();
+    private boolean floorVisible = true;
+    private float floorAlpha = 0.12f;
     private boolean showAxisX = true, showAxisY = true, showAxisZ = true;
     private boolean gridVisible = true;
     private float gridStep = 1.0f;
@@ -19,6 +24,15 @@ public class GridRenderer {
     private boolean constraintActive;
     private int constraintMask;
     private final Vector3f constraintRef = new Vector3f();
+
+    /** Shows/hides the reference floor plane. */
+    public void setFloorVisible(boolean v) { floorVisible = v; dirty = true; }
+    /** @return true if the reference floor is shown. */
+    public boolean isFloorVisible() { return floorVisible; }
+    /** Sets the floor tint intensity (0 = invisible). */
+    public void setFloorAlpha(float v) { floorAlpha = Math.max(0f, Math.min(0.6f, v)); dirty = true; }
+    /** @return the floor tint intensity. */
+    public float getFloorAlpha() { return floorAlpha; }
 
     /** Shows/hides the grid. */
     public void setGridVisible(boolean v) { gridVisible = v; }
@@ -130,6 +144,16 @@ public class GridRenderer {
 
         if (constraintActive) buildConstraintGrid(b, cam, gridPx);
 
+        TriBuilder fb = new TriBuilder();
+        if (floorVisible && floorAlpha > 0f) {
+            float half = Math.max(1f, (int) (10f / gridStep) * gridStep);
+            float bias = -Math.max(0.005f, gridStep * 0.01f);
+            float r = 0.30f * floorAlpha, g = 0.55f * floorAlpha, bl = 0.80f * floorAlpha;
+            fb.tri(-half, bias, -half, half, bias, -half, half, bias, half, r, g, bl);
+            fb.tri(-half, bias, -half, half, bias, half, -half, bias, half, r, g, bl);
+        }
+        floorTri.rebuild(fb.isEmpty() ? null : fb.toFloats());
+
         tri.rebuild(b.isEmpty() ? null : b.toFloats());
     }
 
@@ -202,13 +226,18 @@ public class GridRenderer {
 
     /** Renders the grid, rebuilding the geometry when the view or grid state changed. */
     public void render(Matrix4f view, Matrix4f projection, int screenW, int screenH) {
-        if ((!gridVisible || !anyVisible()) && !constraintActive) return;
+        if ((!gridVisible || !anyVisible()) && !constraintActive && !floorVisible) return;
         boolean viewChanged = lastView == null || !lastView.equals(view);
         if (viewChanged || dirty) {
             dirty = false;
             lastView = new Matrix4f(view);
             Cam cam = Cam.extract(view, projection, screenH);
             buildTriangles(cam, GRID_PIXELS, AXIS_PIXELS);
+        }
+        if (floorTri.hasGeometry()) {
+            glDepthMask(false);
+            floorTri.render();
+            glDepthMask(true);
         }
         if (!tri.hasGeometry()) return;
         tri.render();
@@ -217,6 +246,7 @@ public class GridRenderer {
     /** Releases the grid geometry and resets the dirty state. */
     public void cleanup() {
         tri.release();
+        floorTri.release();
         lastView = null;
         dirty = true;
     }

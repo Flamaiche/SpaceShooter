@@ -40,7 +40,7 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 
 ## Ticket 5 — Mesures permanentes
 - [x] Overlay coords/delta/longueur/distance toujours visible dans la barre droite (`Measurements`).
-- [x] Unité de base 1024 u (multiples de 64 u), affichée partout.
+- [x] Unité de base 1024 spd (multiples de 64 spd), affichée partout.
 - [x] Distances relatives aux références proches (sommet/milieu d'arête/origine) + relation d'axe du guide.
 
 ## Ticket 6 — Outils de modélisation

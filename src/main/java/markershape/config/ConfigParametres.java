@@ -169,7 +169,7 @@ public class ConfigParametres {
         grille.id = "grille"; grille.label = "Grille et axes";
         grille.params = new ArrayList<>();
         grille.params.add(param("gridVisible", "Afficher la grille", "bool", 0, 0, 0));
-        grille.params.add(param("snapStep", "Pas de la grille", "float", 0.1f, 5, 0.1f));
+        grille.params.add(param("snapStep", "Pas de la grille (spd)", "float", 0.1f, 5, 0.1f));
         grille.params.add(param("magnetEnabled", "Aimantation active", "bool", 0, 0, 0));
         grille.params.add(param("magnetRadius", "Rayon d'aimantation", "float", 1f, 60f, 1f));
         grille.params.add(param("axisX", "Afficher l'axe X", "bool", 0, 0, 0));
@@ -177,8 +177,8 @@ public class ConfigParametres {
         grille.params.add(param("axisZ", "Afficher l'axe Z", "bool", 0, 0, 0));
         grille.params.add(param("floorVisible", "Afficher le sol", "bool", 0, 0, 0));
         grille.params.add(param("floorAlpha", "Opacité du sol", "float", 0f, 0.6f, 0.02f));
-        grille.params.add(param("unitBase", "Unité de base (u)", "float", 256f, 4096f, 64f));
-        grille.params.add(param("unitStep", "Pas de grille (u)", "float", 64f, 512f, 64f));
+        grille.params.add(param("unitBase", "Unité de base (spd)", "float", 256f, 4096f, 64f));
+        grille.params.add(param("unitStep", "Pas de grille (spd)", "float", 64f, 512f, 64f));
         cats.add(grille);
 
         Categorie camera = new Categorie();
