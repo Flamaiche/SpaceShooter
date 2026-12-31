@@ -2,8 +2,8 @@ package markershape.editor.ui;
 
 import markershape.config.ConfigParametres;
 import markershape.editor.ui.control.Button;
+import markershape.editor.ui.control.ColorPanel;
 import markershape.editor.ui.control.EntityListPanel;
-import markershape.editor.ui.util.TextColor;
 import markershape.editor.ui.control.FilterPanel;
 import markershape.editor.ui.control.OriginPanel;
 import markershape.editor.ui.menu.BlurBackground;
@@ -11,16 +11,19 @@ import markershape.editor.ui.menu.ConfirmDeletePopup;
 import markershape.editor.ui.menu.ConfirmSavePopup;
 import markershape.editor.ui.menu.NewMenu;
 import markershape.editor.ui.menu.ToolPalette;
+import markershape.editor.ui.util.TextColor;
 
 /**
- * Top-level UI panel for the shape editor: renders the top bar with
- * save/quit/new/filter/tools/origin buttons, manages the filter panel,
- * tool palette, entity list, and confirm popups.
+ * Top-level UI panel for the shape editor: renders side bars with editor tools
+ * and manages attached panels/popups (no top/bottom bars).
  */
 public class EditorUI extends Panel {
     private int width, height;
-    public static final int BAR_H = 36;
+    public static final int SIDE_L = 280;
+    public static final int SIDE_R = 260;
     public static final int BTN_W = 130;
+    public static final int BTN_H = 30;
+    public static final int PAD = 10;
     private Button saveBtn, quitBtn, filterBtn, newBtn, outilsBtn, origineBtn;
     private String currentFile;
 
@@ -33,6 +36,7 @@ public class EditorUI extends Panel {
     public final ConfirmDeletePopup confirmDelete;
     public final EntityListPanel entityList;
     public final OriginPanel origin;
+    public final ColorPanel color;
     private float lastMenuR = -1f, lastMenuG = -1f, lastMenuB = -1f;
     private boolean lastTransparentUI;
     private int hudLodLevel = 0;
@@ -51,13 +55,7 @@ public class EditorUI extends Panel {
     }
 
     /**
-     * Builds the top bar, its buttons, and all attached panels/popups.
-     *
-     * @param res    the shared UI resources
-     * @param w      window width in pixels
-     * @param h      window height in pixels
-     * @param onSave callback fired when the save button is clicked
-     * @param onQuit callback fired when the quit button is clicked
+     * Builds the side bars, their buttons, and all attached panels/popups.
      */
     public EditorUI(UIResources res, int w, int h,
                     Runnable onSave, Runnable onQuit) {
@@ -70,39 +68,40 @@ public class EditorUI extends Panel {
         confirmDelete = new ConfirmDeletePopup(res);
         entityList = new EntityListPanel(res);
         origin = new OriginPanel(res);
+        color = new ColorPanel(res);
 
-        saveBtn = new Button(res, "Sauvegarder", 0, 0, BTN_W, BAR_H, onSave);
-        saveBtn.textScale = 1.2f;
-        quitBtn = new Button(res, "Quitter", 0, 0, BTN_W, BAR_H, onQuit);
-        quitBtn.textScale = 1.2f;
-        newBtn = new Button(res, "New", 0, 0, BTN_W, BAR_H, () -> {
+        saveBtn = new Button(res, "Sauvegarder", 0, 0, BTN_W, BTN_H, onSave);
+        saveBtn.textScale = 1.1f;
+        quitBtn = new Button(res, "Quitter", 0, 0, BTN_W, BTN_H, onQuit);
+        quitBtn.textScale = 1.1f;
+        newBtn = new Button(res, "Créer", 0, 0, BTN_W, BTN_H, () -> {
             newMenu.toggle();
             toolsPal.close();
             filter.setOpen(false);
             origin.setOpen(false);
         });
-        newBtn.textScale = 1.2f;
-        filterBtn = new Button(res, "Filtre", 0, 0, BTN_W, BAR_H, () -> {
+        newBtn.textScale = 1.1f;
+        filterBtn = new Button(res, "Filtre", 0, 0, BTN_W, BTN_H, () -> {
             filter.toggle();
             newMenu.close();
             toolsPal.close();
             origin.setOpen(false);
         });
-        filterBtn.textScale = 1.2f;
-        outilsBtn = new Button(res, "Outils", 0, 0, BTN_W, BAR_H, () -> {
+        filterBtn.textScale = 1.1f;
+        outilsBtn = new Button(res, "Outils", 0, 0, BTN_W, BTN_H, () -> {
             toolsPal.toggle();
             newMenu.close();
             filter.setOpen(false);
             origin.setOpen(false);
         });
-        outilsBtn.textScale = 1.2f;
-        origineBtn = new Button(res, "Origine", 0, 0, BTN_W, BAR_H, () -> {
+        outilsBtn.textScale = 1.1f;
+        origineBtn = new Button(res, "Origine", 0, 0, BTN_W, BTN_H, () -> {
             origin.toggle();
             newMenu.close();
             filter.setOpen(false);
             toolsPal.close();
         });
-        origineBtn.textScale = 1.2f;
+        origineBtn.textScale = 1.1f;
 
         addChild(saveBtn);
         addChild(quitBtn);
@@ -114,6 +113,7 @@ public class EditorUI extends Panel {
         addChild(newMenu);
         addChild(filter);
         addChild(origin);
+        addChild(color);
         addChild(confirmSave);
         addChild(confirmDelete);
 
@@ -128,26 +128,27 @@ public class EditorUI extends Panel {
         x = 0;
         y = 0;
         this.w = w;
-        this.h = BAR_H;
+        this.h = h;
         filter.setSize(w, h);
         confirmSave.setSize(w, h);
         confirmDelete.setSize(w, h);
         newMenu.setSize(w, h);
         toolsPal.setSize(w, h);
         entityList.setSize(w, h);
+        color.setSize(w, h);
 
-        saveBtn.x = width - BTN_W * 2 - 10;
-        saveBtn.y = 0;
-        quitBtn.x = width - BTN_W - 5;
-        quitBtn.y = 0;
-        newBtn.x = width - BTN_W * 5 - 25;
-        newBtn.y = 0;
-        filterBtn.x = width - BTN_W * 3 - 15;
-        filterBtn.y = 0;
-        outilsBtn.x = width - BTN_W * 6 - 30;
-        outilsBtn.y = 0;
-        origineBtn.x = width - BTN_W * 4 - 20;
-        origineBtn.y = 0;
+        float lx = PAD;
+        float ly = PAD;
+        newBtn.x = lx; newBtn.y = ly; ly += BTN_H + 6;
+        outilsBtn.x = lx; outilsBtn.y = ly; ly += BTN_H + 6;
+        origineBtn.x = lx; origineBtn.y = ly; ly += BTN_H + 6;
+        filterBtn.x = lx; filterBtn.y = ly;
+
+        float rx = width - SIDE_R + PAD;
+        float ry = PAD;
+        saveBtn.x = rx; saveBtn.y = ry; ry += BTN_H + 6;
+        quitBtn.x = rx; quitBtn.y = ry;
+
         syncFromConfig();
     }
 
@@ -171,22 +172,20 @@ public class EditorUI extends Panel {
             origineBtn.bgR = BlurBackground.menuR; origineBtn.bgG = BlurBackground.menuG; origineBtn.bgB = BlurBackground.menuB;
         }
 
-        ConfigParametres cfg = ConfigParametres.get();
-
-        float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
-        saveBtn.textR = tR; saveBtn.textG = tG; saveBtn.textB = tB;
-        quitBtn.textR = tR; quitBtn.textG = tG; quitBtn.textB = tB;
-        filterBtn.textR = tR; filterBtn.textG = tG; filterBtn.textB = tB;
-        newBtn.textR = tR; newBtn.textG = tG; newBtn.textB = tB;
-        outilsBtn.textR = tR; outilsBtn.textG = tG; outilsBtn.textB = tB;
-        origineBtn.textR = tR; origineBtn.textG = tG; origineBtn.textB = tB;
+        float[] t = res.textColor();
+        saveBtn.textR = t[0]; saveBtn.textG = t[1]; saveBtn.textB = t[2];
+        quitBtn.textR = t[0]; quitBtn.textG = t[1]; quitBtn.textB = t[2];
+        filterBtn.textR = t[0]; filterBtn.textG = t[1]; filterBtn.textB = t[2];
+        newBtn.textR = t[0]; newBtn.textG = t[1]; newBtn.textB = t[2];
+        outilsBtn.textR = t[0]; outilsBtn.textG = t[1]; outilsBtn.textB = t[2];
+        origineBtn.textR = t[0]; origineBtn.textG = t[1]; origineBtn.textB = t[2];
 
         if (opaque) {
             setActiveMode(newMenu.getActiveMode());
         }
     }
 
-    /** Updates the view with the current file name, re-syncing colors when needed, then renders the bar. */
+    /** Updates the view with the current file name, re-syncing colors when needed, then renders. */
     public void render(String currentFile) {
         if (BlurBackground.menuR != lastMenuR || BlurBackground.menuG != lastMenuG || BlurBackground.menuB != lastMenuB
             || BlurBackground.transparentUI != lastTransparentUI) {
@@ -198,43 +197,56 @@ public class EditorUI extends Panel {
         render();
     }
 
-    /** Draws the semi-transparent top bar background. */
+    /** Draws the side bar backgrounds. */
     @Override
     protected void drawBackground() {
         float[] c = res.menuColor();
-        res.drawQuad(0, 0, width, BAR_H, c[0], c[1], c[2], BlurBackground.panelAlpha());
+        float a = BlurBackground.panelAlpha();
+        res.drawQuad(0, 0, SIDE_L, height, c[0], c[1], c[2], a);
+        res.drawQuad(width - SIDE_R, 0, SIDE_R, height, c[0], c[1], c[2], a);
     }
 
-    /** Renders the title label and the LOD HUD, and positions the sub-panels under their buttons. */
+    public boolean modeStatusVisible;
+    public String modeStatus = "";
+
+    /** Renders labels and positions attached panels relative to side bars. */
     @Override
     protected void renderContent() {
         String label = currentFile != null ? currentFile.replace(".json", "") : "[no shape]";
         float[] t = res.textColor();
-        res.drawText("MarkerShape - " + label, 10, 11, 1.2f, t[0], t[1], t[2]);
+        res.drawText("MarkerShape", PAD, height - 48, 1.0f, t[0], t[1], t[2]);
+        res.drawText(label, PAD, height - 32, 0.9f, t[0] * 0.85f, t[1] * 0.85f, t[2] * 0.85f);
+
+        float ry = PAD + BTN_H * 2 + 18;
+        if (modeStatusVisible && modeStatus != null && !modeStatus.isEmpty()) {
+            res.drawText(modeStatus, width - SIDE_R + PAD, ry, 0.9f, t[0], t[1], t[2]);
+            ry += 16;
+        }
 
         if (hudHasMesh) {
-            float[] tc = res.textColor();
-            float tr = tc[0], tg = tc[1], tb = tc[2];
-            String s = String.format("LOD %d  %d/%d faces  d=%.1f",
-                hudLodLevel, hudRenderedFaces, hudTotalFaces, hudLodDistance);
-            float[] ext = res.getTextExtent(s, 1.2f);
-            res.drawText(s, width - ext[0] - 12, height - 25, 1.2f, tr, tg, tb);
+            String s = String.format("LOD %d  %d/%d", hudLodLevel, hudRenderedFaces, hudTotalFaces);
+            res.drawText(s, width - SIDE_R + PAD, height - 48, 0.9f, t[0], t[1], t[2]);
+            res.drawText(String.format("d=%.1f", hudLodDistance), width - SIDE_R + PAD, height - 32, 0.9f, t[0], t[1], t[2]);
         }
 
         newMenu.setBtnPos(newBtn.x, newBtn.y);
         toolsPal.setBtnPos(outilsBtn.x, outilsBtn.y);
-        filter.setPosition(filterBtn.x, BAR_H);
-        origin.setPosition(origineBtn.x, BAR_H);
+        filter.setPosition(filterBtn.x, filterBtn.y + BTN_H);
+        origin.setPosition(origineBtn.x, origineBtn.y + BTN_H);
+        color.setPosition(width - SIDE_R + PAD, height - color.panelHeight() - 70);
     }
 
-    /** Renders the entity list panel (drawn separately from the top bar). */
+    /** Shows or hides the colour picker used while placing new geometry. */
+    public void setColorPanelVisible(boolean v) { color.setShown(v); }
+
+    /** Renders the entity list panel (drawn separately from side bars). */
     public void renderEntityList() {
         entityList.render();
     }
 
     /** Returns whether the given point lies over any UI element that should consume mouse events. */
     public boolean isOverUI(float mx, float my) {
-        if (my < BAR_H) return true;
+        if (mx < SIDE_L || mx > width - SIDE_R) return true;
         if (filter.contains(mx, my)) return true;
         if (origin.contains(mx, my)) return true;
         if (newMenu.contains(mx, my)) return true;
@@ -242,18 +254,15 @@ public class EditorUI extends Panel {
         if (confirmSave.contains(mx, my)) return true;
         if (confirmDelete.contains(mx, my)) return true;
         if (entityList.contains(mx, my)) return true;
+        if (color.contains(mx, my)) return true;
         return false;
     }
 
     /** Returns whether the given point is over the save button. */
-    public boolean isSaveClicked(float mx, float my) {
-        return saveBtn.contains(mx, my);
-    }
+    public boolean isSaveClicked(float mx, float my) { return saveBtn.contains(mx, my); }
 
     /** Returns whether the given point is over the quit button. */
-    public boolean isQuitClicked(float mx, float my) {
-        return quitBtn.contains(mx, my);
-    }
+    public boolean isQuitClicked(float mx, float my) { return quitBtn.contains(mx, my); }
 
     /** Handles a click on the New button or one of its menu items. */
     public int clickNew(float mx, float my) {
@@ -279,19 +288,21 @@ public class EditorUI extends Panel {
     public void closeToolsPal() { toolsPal.close(); }
 
     /** Handles a click on the entity list and returns the result code. */
-    public int clickEntityList(float mx, float my) {
-        return entityList.clickList(mx, my);
-    }
+    public int clickEntityList(float mx, float my) { return entityList.clickList(mx, my); }
+
+    /** Handles a click on the creation colour panel (returns 1 if consumed). */
+    public int clickColor(float mx, float my) { return color.clickColor(mx, my); }
+
+    /** Records the current creation colour as the most recently used one. */
+    public void recordCreateColor() { color.recordCurrentColor(); }
 
     /** Propagates the active creation mode to the New menu and tool palette for highlighting. */
     public void setActiveMode(int mode) {
         newMenu.setActiveMode(mode);
         toolsPal.setActiveMode(mode);
         if (BlurBackground.transparentUI) {
-            ConfigParametres cfg = ConfigParametres.get();
-            newBtn.textR = cfg.getFloat("textR") / 255f;
-            newBtn.textG = cfg.getFloat("textG") / 255f;
-            newBtn.textB = cfg.getFloat("textB") / 255f;
+            float[] t = res.textColor();
+            newBtn.textR = t[0]; newBtn.textG = t[1]; newBtn.textB = t[2];
         } else {
             if (mode == 0) {
                 newBtn.bgR = 0.4f; newBtn.bgG = 0.25f; newBtn.bgB = 0.15f;
@@ -336,13 +347,13 @@ public class EditorUI extends Panel {
 
     /** Handles a click on the filter button or the filter panel. */
     public int clickFilter(float mx, float my) {
-        if (filterBtn.contains(mx, my)) { filterBtn.click(mx, my); newMenu.close(); return -2; }
+        if (filterBtn.contains(mx, my)) { filterBtn.click(mx, my); newMenu.close(); toolsPal.close(); origin.setOpen(false); return -2; }
         return filter.clickFilter(mx, my);
     }
 
     /** Handles a click on the origin button or the origin offset panel. */
     public int clickOrigin(float mx, float my) {
-        if (origineBtn.contains(mx, my)) { origineBtn.click(mx, my); newMenu.close(); return 0; }
+        if (origineBtn.contains(mx, my)) { origineBtn.click(mx, my); newMenu.close(); toolsPal.close(); filter.setOpen(false); return 0; }
         return origin.clickOrigin(mx, my);
     }
 
@@ -357,14 +368,10 @@ public class EditorUI extends Panel {
     public boolean[] getFilterValues() { return filter.filterValues; }
     /** Returns the filter panel's slider values. */
     public float[] getSliderValues() { return filter.sliderValues; }
-    /** Returns whether snapping is enabled in the filter panel. */
-    public boolean isSnapEnabled() { return filter.isSnapEnabled(); }
-    /** Returns the configured snap step. */
-    public float getSnapStep() { return filter.getSnapStep(); }
-    /** Enables or disables grid snapping. */
-    public void setSnapEnabled(boolean v) { filter.setSnapEnabled(v); }
-    /** Sets the grid snap step. */
-    public void setSnapStep(float v) { filter.setSnapStep(v); }
+    /** Returns the configured grid spacing. */
+    public float getGridStep() { return filter.getGridStep(); }
+    /** Sets the grid spacing. */
+    public void setGridStep(float v) { filter.setGridStep(v); }
     /** Returns whether vertex magnetizing is enabled. */
     public boolean isMagnetEnabled() { return filter.isMagnetEnabled(); }
     /** Enables or disables vertex magnetizing. */

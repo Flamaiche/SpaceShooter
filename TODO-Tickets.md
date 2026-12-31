@@ -1,0 +1,60 @@
+# TODO Tickets — MarkerShape (local)
+
+Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l'eau.
+
+## Ticket 1 — Shell UI éditeur (en cours)
+**But** : maximiser l'espace de travail, retirer les barres haut/bas, couleurs fixes.
+- [x] Fenêtre maximisée au lancement (`GLFW_MAXIMIZED`).
+- [x] Couleurs fixes (base) : catégories couleur retirées de `ConfigParametres` defaults; `UIResources.textColor()` fixe; fond fixe.
+- [x] Supprimer la barre du haut (`EditorUI` top bar) et la barre/statut du bas.
+- [x] Déplacer tous les outils dans des barres latérales gauche/droite (layout initial: gauche outils, droite actions/infos).
+  - Gauche (outils/modes) : Nouveau/Point/Arête/Face, Outils (subdiv/extrude/fill/weld/clean/duplicate/delete), Origine, Aimant/Grille/Pas.
+  - Droite (contexte/propriétés) : Filtres/affichage, Layers (quand implémenté), Infos sélection/mesures, Sauvegarder/Quitter.
+- [ ] Retirer/neutraliser le changement de couleur dans les paramètres restants (ColorPanel création: couleur fixe ou masqué selon décision UI).
+- [x] Mettre à jour les zones de consommation souris (`isOverUI`) selon le nouveau layout.
+- [x] Vérif: `./gradlew -q compileJava`.
+
+## Ticket 2 — Système de touches/contextes (fondation)
+**But** : actions déclenchées par combo + situation (flag string).
+- [ ] Adapter le prototype `origin/dev:learngl/commandes/ComboTouche.java` + `Touche.java` à `markershape`.
+- [ ] Registre d'actions avec `combo + flagsSituation[]` requis.
+- [ ] Flags string de situation (ex: `mode.draw`, `mode.face`, `mode.drag`, `sel.vertex`, `axis.active`, `layer.active`, `placement.continu`).
+- [ ] Exemples cibles: parallèle à un axe, perpendiculaire à un axe, placement continu.
+- [ ] Doc touches mise à jour.
+
+## Ticket 3 — Layers (cœur)
+**But** : workflow Blender (pièce par pièce, non destructif).
+- [ ] Modèle layer (id, nom, visible, locked, ordre). Compat: fichier sans layers => layer 0.
+- [ ] Seul layer actif éditable (sélection/création/modif/suppression limités).
+- [ ] UI layer list (gauche/droite): ajouter, supprimer, renommer, monter/descendre, dupliquer, cacher/verrouiller, actif.
+- [ ] Contenu enregistré. Visibilité fantôme seulement dans le layer précis (comportement validé par le code: non-actif non éditable; rendu ghost selon règle décidée).
+- [ ] Déplacer ensemble: 3 modes (sélection / layer actif / tous les layers).
+- [ ] Export jeu = forme finale fusionnée; format éditeur conserve les layers.
+- [ ] Undo/redo compatible layers.
+
+## Ticket 4 — Lignes de construction (guides)
+- [ ] Entités “construction line” non affectives (pas dans export jeu), propres au layer.
+- [ ] Création/suppression par l'utilisateur; rendu style guide distinct.
+- [ ] Enregistrées avec le layer; fantômes seulement dans le layer précis.
+- [ ] Snap/alignement utilisables (parallèle/perpendiculaire).
+
+## Ticket 5 — Mesures permanentes
+- [ ] Overlay coords/delta/longueur/distance toujours visible (style CAD/Canva).
+- [ ] Unité de base 1024 (multiples de 64), affichée partout.
+- [ ] Distances relatives aux références proches (sommet/arête/centre/origine/grille).
+
+## Ticket 6 — Outils de modélisation
+- [ ] Sommet au centre de sélection puis placement le long d’un axe (distance).
+- [ ] Dupli-translation (direction/offset/nombre, aperçu).
+- [ ] Primitives intégrées (plan/cube/cercle/cylindre) + import prefab (.json) 32 sommets max, au curseur.
+- [ ] Placement continu.
+
+## Notes / décisions utilisateur
+- Workflow cible: créer forme/groupe -> transformer -> déplacer -> passer à autre layer sans modifier l’existant -> revenir/renommer/cacher/réordonner.
+- Tout dans le vide; sol = plan visuel de référence optionnel.
+- Pas de calque si fichier sans calque => layer 0.
+- Lignes de construction propres au layer, aussi fantômes.
+- Déplacement ensemble: 3 modes.
+- Couleurs fixes, pas de réglage couleur dans paramètres.
+- Pas de barres haut/bas; outils dans barres latérales; fenêtre grande.
+- Prototype touches sur `origin/dev` (`learngl/commandes/*`).

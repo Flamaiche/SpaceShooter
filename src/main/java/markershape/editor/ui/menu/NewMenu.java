@@ -4,11 +4,11 @@ import markershape.config.ConfigParametres;
 import markershape.editor.ui.Panel;
 import markershape.editor.ui.UIResources;
 
-/** Dropdown under the "New" button offering the vertex and edge creation modes. */
+/** Dropdown under the "Créer" button offering the creation modes (no duplicates with Outils). */
 public class NewMenu extends Panel {
     private boolean newMenuOpen;
-    private int activeMode = -1; // -1=none, 0=vertex, 1=edge
-    public static final float NEW_DROP_W = 130;
+    private int activeMode = -1; // -1=none, 0=vertex, 1=edge, 2=trace
+    public static final float NEW_DROP_W = 250;
     public static final float NEW_ITEM_H = 22;
 
     /** Creates the new-mode dropdown, initially closed. */
@@ -33,10 +33,10 @@ public class NewMenu extends Panel {
     /** Sets the window size used for rendering. */
     public void setSize(int w, int h) { res.setSize(w, h); }
 
-    /** Positions the dropdown just below the "New" button. */
-    public void setBtnPos(float x, float y) {
-        this.x = x;
-        this.y = y + 36;
+    /** Positions the dropdown to the right of the side-bar button. */
+    public void setBtnPos(float btnX, float btnY) {
+        this.x = 284;
+        this.y = btnY;
         w = NEW_DROP_W;
         h = 2 * NEW_ITEM_H;
     }
@@ -72,12 +72,12 @@ public class NewMenu extends Panel {
         }
     }
 
-    /** Draws the "Vertex" / "Edge" item labels. */
+    /** Draws the creation mode labels. */
     @Override
     protected void renderText() {
-        String[] items = {"Vertex", "Edge"};
-        ConfigParametres cfg = ConfigParametres.get();
-        float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
+        String[] items = {"Dessiner lignes / points", "Créer une face"};
+        float[] tc = res.textColor();
+        float tR = tc[0], tG = tc[1], tB = tc[2];
         for (int i = 0; i < 2; i++) {
             float iy = y + i * NEW_ITEM_H;
             String prefix = (i == activeMode) ? "> " : "  ";
@@ -88,7 +88,7 @@ public class NewMenu extends Panel {
         }
     }
 
-    /** Returns 0=Vertex, 1=Edge, -1=nothing. */
+    /** Returns 0=Dessiner, 1=Point seul, -1=nothing. */
     public int clickItem(float mx, float my) {
         if (!newMenuOpen) return -1;
         if (mx < x || mx > x + NEW_DROP_W || my < y || my > y + 2 * NEW_ITEM_H) return -1;

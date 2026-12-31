@@ -53,6 +53,7 @@ public class App {
 
         glfwDefaultWindowHints();
         glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+        glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
 
         width = 1280;
         height = 720;
@@ -168,9 +169,9 @@ public class App {
     private void applyConfig() {
         ConfigParametres cfg = ConfigParametres.get();
 
-        bgR = cfg.getFloat("bgR") / 255f;
-        bgG = cfg.getFloat("bgG") / 255f;
-        bgB = cfg.getFloat("bgB") / 255f;
+        bgR = 0.10f;
+        bgG = 0.10f;
+        bgB = 0.12f;
 
         if (editor != null) {
             editor.renderer.setPointSize(cfg.getFloat("pointSize"));
@@ -185,16 +186,10 @@ public class App {
             editor.camera.setOrbitSpeed(cfg.getFloat("orbitSpeed"));
             editor.camera.setFront(cfg.getFloat("frontYaw"), cfg.getFloat("frontPitch"));
 
-            editor.editorUI.setSnapEnabled(cfg.getBool("snapEnabled"));
-            editor.editorUI.setSnapStep(cfg.getFloat("snapStep"));
+            editor.editorUI.setGridStep(cfg.getFloat("snapStep"));
             editor.editorUI.setMagnetEnabled(cfg.getBool("magnetEnabled"));
             editor.editorUI.setMagnetRadius(cfg.getFloat("magnetRadius"));
         }
-
-        BlurBackground.transparentUI = cfg.getBool("transparentUI");
-        BlurBackground.menuR = cfg.getFloat("menuR") / 255f;
-        BlurBackground.menuG = cfg.getFloat("menuG") / 255f;
-        BlurBackground.menuB = cfg.getFloat("menuB") / 255f;
 
         if (editor != null) editor.editorUI.syncFromConfig();
     }

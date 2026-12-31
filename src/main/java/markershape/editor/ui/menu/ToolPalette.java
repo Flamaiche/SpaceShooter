@@ -13,41 +13,40 @@ public class ToolPalette extends Panel {
     private boolean open;
     private int activeMode = -1; // -1=selection, 0=vertex, 1=edge, 2=trace
 
-    public static final float PAL_W = 200;
+    public static final float PAL_W = 235;
     public static final float ITEM_H = 22;
 
     // Row codes (returned by clickItem). Values MUST stay aligned with LABELS/KEYS.
     public static final int TOOL_SELECT = 0;
-    public static final int TOOL_VERTEX = 1;
-    public static final int TOOL_EDGE = 2;
-    public static final int TOOL_TRACE = 3;
-    public static final int TOOL_SPLIT = 4;
-    public static final int TOOL_EXTRUDE = 5;
-    public static final int TOOL_FILL = 6;
-    public static final int TOOL_CREATE_FACE = 7;
-    public static final int TOOL_WELD = 8;
-    public static final int TOOL_CLEAN = 9;
-    public static final int TOOL_DUPLICATE = 10;
-    public static final int TOOL_COPY = 11;
-    public static final int TOOL_PASTE = 12;
-    public static final int TOOL_HELP = 13;
+    public static final int TOOL_SPLIT = 1;
+    public static final int TOOL_EXTRUDE = 2;
+    public static final int TOOL_FILL = 3;
+    public static final int TOOL_CREATE_FACE = 4;
+    public static final int TOOL_WELD = 5;
+    public static final int TOOL_CLEAN = 6;
+    public static final int TOOL_DUPLICATE = 7;
+    public static final int TOOL_COPY = 8;
+    public static final int TOOL_PASTE = 9;
+    public static final int TOOL_HELP = 10;
 
     private static final String[] LABELS = {
-        "Selection", "Sommet", "Arete", "Tracé (face)",
-        "Subdiviser", "Extruder", "Remplir", "Créer face (sélection)",
-        "Fusionner", "Nettoyer",
-        "Dupliquer", "Copier", "Coller", "Aide"
+        "Sélectionner",
+        "Subdiviser une arête", "Extruder une arête", "Remplir un contour", "Créer une face (sélection)",
+        "Fusionner des sommets", "Nettoyer la forme",
+        "Dupliquer la sélection", "Copier", "Coller",
+        "Aide raccourcis"
     };
 
     private static final String[] KEYS = {
-        "", "", "", "T",
+        "",
         "S", "E", "F", "N",
         "M", "K",
-        "Ctrl+D", "Ctrl+C", "Ctrl+V", "H"
+        "Ctrl+D", "Ctrl+C", "Ctrl+V",
+        "H"
     };
 
     // index of the last row of each group (a divider is drawn after it)
-    private static final int[] GROUP_END = {3, 9, 12};
+    private static final int[] GROUP_END = {0, 6, 9};
 
     /** Creates the palette dropdown, initially hidden. */
     public ToolPalette(UIResources res) {
@@ -70,10 +69,10 @@ public class ToolPalette extends Panel {
     /** Sets the window size used for rendering. */
     public void setSize(int w, int h) { res.setSize(w, h); }
 
-    /** Positions the palette below the "Outils" button. */
+    /** Positions the palette to the right of the side-bar button. */
     public void setBtnPos(float btnX, float btnY) {
-        x = btnX + (130 - PAL_W) / 2f;
-        y = btnY + 36;
+        x = 284;
+        y = btnY;
         w = PAL_W;
         h = LABELS.length * ITEM_H;
     }
@@ -103,10 +102,9 @@ public class ToolPalette extends Panel {
     @Override
     protected void renderContent() {
         float[] c = res.menuColor();
-        int activeRow = activeMode + 1;
         for (int i = 0; i < LABELS.length; i++) {
             float iy = y + i * ITEM_H;
-            if (i == activeRow) {
+            if (i == 0 && activeMode == -1) {
                 res.drawQuad(x, iy, PAL_W, ITEM_H,
                     Math.min(1f, c[0] + 0.15f), Math.min(1f, c[1] + 0.1f), Math.min(1f, c[2] + 0f), 0.85f);
             }
@@ -120,8 +118,8 @@ public class ToolPalette extends Panel {
     /** Draws the tool labels and their shortcut keys. */
     @Override
     protected void renderText() {
-        ConfigParametres cfg = ConfigParametres.get();
-        float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
+        float[] tc = res.textColor();
+        float tR = tc[0], tG = tc[1], tB = tc[2];
         int activeRow = activeMode + 1;
         for (int i = 0; i < LABELS.length; i++) {
             float iy = y + i * ITEM_H;

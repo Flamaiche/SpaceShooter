@@ -53,7 +53,7 @@ public class OriginPanel extends Panel {
 
     /** @return the total panel height for the three axis rows. */
     public float panelHeight() {
-        return ROW_GAP + axisLabels.length * ROW_H;
+        return ROW_GAP + 14 + axisLabels.length * ROW_H;
     }
 
     /** @return true if the point is inside the visible panel. */
@@ -63,9 +63,9 @@ public class OriginPanel extends Panel {
             && my >= y && my <= y + panelHeight();
     }
 
-    /** Positions the panel below its toggle button. */
+    /** Positions the panel to the right of the side-bar button. */
     public void setPosition(float btnX, float btnY) {
-        x = btnX + (130 - PANEL_W) / 2;
+        x = 284;
         y = btnY;
         w = PANEL_W;
         h = panelHeight();
@@ -74,11 +74,12 @@ public class OriginPanel extends Panel {
     /** Draws the axis labels, offsets and [-]/[+] buttons. */
     @Override
     protected void renderText() {
-        ConfigParametres cfg = ConfigParametres.get();
-        float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
-
+        float[] tc = res.textColor();
+        float tR = tc[0], tG = tc[1], tB = tc[2];
+        res.drawText("Déplacer toute la forme", x + 8, y + 2, 1.0f, tR * 0.75f, tG * 0.75f, tB * 0.75f);
+        float base = y + ROW_GAP + 14;
         for (int i = 0; i < axisLabels.length; i++) {
-            float iy = y + ROW_GAP + i * ROW_H;
+            float iy = base + i * ROW_H;
             String val = String.format("%+.2f", offsets[i]);
             res.drawText(axisLabels[i], x + 8, iy + 2, 1.2f, tR, tG, tB);
             res.drawText(val, x + VAL_X, iy + 2, 1.2f, tR, tG, tB);
@@ -93,8 +94,9 @@ public class OriginPanel extends Panel {
      */
     public int clickOrigin(float mx, float my) {
         if (!visible) return 0;
+        float base = y + ROW_GAP + 14;
         for (int i = 0; i < axisLabels.length; i++) {
-            float iy = y + ROW_GAP + i * ROW_H;
+            float iy = base + i * ROW_H;
             if (my >= iy && my <= iy + ROW_H) {
                 if (mx >= x + MINUS_X && mx <= x + MINUS_X + BTN_SM_W) return -(i + 1);
                 if (mx >= x + PLUS_X && mx <= x + PLUS_X + BTN_SM_W) return (i + 1);

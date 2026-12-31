@@ -135,13 +135,13 @@ public class EntityListPanel extends Panel {
         return Math.max(0, (int) (h - HEADER_H) / ITEM_H);
     }
 
-    /** Positions the panel on the right side and draws its background. */
+    /** Positions the panel inside the left side bar and draws its background. */
     @Override
     protected void drawBackground() {
         if (data == null) return;
         int paneY = height * 58 / 100;
         int paneH = Math.min(HEADER_H + 10 * ITEM_H + 4, height * 35 / 100);
-        x = 0;
+        x = 10;
         y = paneY;
         w = PW;
         h = paneH;

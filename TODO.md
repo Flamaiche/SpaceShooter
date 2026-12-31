@@ -58,6 +58,9 @@
 - [x] Ajout liaison entre deux sommets (mode Edge)
 - [x] Suppression arête (seule, cascade faces)
 - [x] Mode stun/move
+
+## Modélisation 3D (plan détaillé)
+- [ ] Voir `TODO-Modelisation.md` (unités 1024, sol/grille, mesures/guides, layers, outils 3D, prefabs, UX)
 - [x] Épaisseur configurable ([-]/[+])
 - [x] Connected-edge highlighting (triple couleur : hover/selected/common)
 

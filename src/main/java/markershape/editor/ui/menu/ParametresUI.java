@@ -18,7 +18,6 @@ import static org.lwjgl.glfw.GLFW.*;
  */
 public class ParametresUI extends Panel {
     private int width, height;
-    private static final int MENU_X = 440;
     private static final int MENU_W = 400;
     private static final int CAT_H = 34;
     private static final int CAT_GAP = 6;
@@ -74,6 +73,11 @@ public class ParametresUI extends Panel {
         res.setSize(w, h);
     }
 
+    /** @return the left edge of the settings panel, centered for the current window. */
+    private float menuX() { return (width - MENU_W) / 2f; }
+    /** @return the horizontal center of the settings panel. */
+    private float menuCenterX() { return menuX() + MENU_W / 2f; }
+
     /** Reloads the config values and returns to the category list. */
     public void loadFromConfig() {
         ConfigParametres.recharger();
@@ -117,21 +121,22 @@ public class ParametresUI extends Panel {
         if (cats == null) return;
 
         float[] c = res.menuColor();
-        float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
+        float[] tc = res.textColor();
+        float tR = tc[0], tG = tc[1], tB = tc[2];
         res.drawText("Parametres",
-            width / 2f - res.getTextExtent("Parametres", 2.4f)[0] / 2f, 50, 2.4f, tR, tG, tB);
+            menuCenterX() - res.getTextExtent("Parametres", 2.4f)[0] / 2f, 50, 2.4f, tR, tG, tB);
 
         float sy = 130;
         float contentH = visible.size() * (CAT_H + CAT_GAP);
         float btnY = sy + contentH + 22;
         float panelAlpha = BlurBackground.panelAlpha();
         float rowAlpha = BlurBackground.rowAlpha();
-        res.drawQuad(MENU_X - 15, sy - 10, MENU_W + 30, contentH + 80, c[0], c[1], c[2], panelAlpha);
+        res.drawQuad(menuX() - 15, sy - 10, MENU_W + 30, contentH + 80, c[0], c[1], c[2], panelAlpha);
         for (int vi = 0; vi < visible.size(); vi++) {
             ConfigParametres.Categorie cat = cats.get(visible.get(vi));
             float y = sy + vi * (CAT_H + CAT_GAP);
-            res.drawQuad(MENU_X, y, MENU_W, CAT_H, c[0], c[1], c[2], rowAlpha);
-            res.drawText(cat.label + "  >", MENU_X + 16, y + 8, 1.6f, tR, tG, tB);
+            res.drawQuad(menuX(), y, MENU_W, CAT_H, c[0], c[1], c[2], rowAlpha);
+            res.drawText(cat.label + "  >", menuX() + 16, y + 8, 1.6f, tR, tG, tB);
         }
 
         setupButtons("Sauvegarder", "Retour", btnY, cfg.hasChanges(), tR, tG, tB);
@@ -149,7 +154,7 @@ public class ParametresUI extends Panel {
         float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
 
         res.drawText(cat.label,
-            width / 2f - res.getTextExtent(cat.label, 2.4f)[0] / 2f, 50, 2.4f, tR, tG, tB);
+            menuCenterX() - res.getTextExtent(cat.label, 2.4f)[0] / 2f, 50, 2.4f, tR, tG, tB);
 
         float sy = 110;
         boolean isArriere = "arriereplan".equals(cat.id);
@@ -162,7 +167,7 @@ public class ParametresUI extends Panel {
                                   : (preambleRows * (ROW_H + ROW_GAP) + visibleCount * (ROW_H + ROW_GAP));
         float btnY = sy + contentH + 22;
         float panelAlpha = BlurBackground.panelAlpha();
-        res.drawQuad(MENU_X - 15, sy - 10, MENU_W + 30, contentH + 80, c[0], c[1], c[2], panelAlpha);
+        res.drawQuad(menuX() - 15, sy - 10, MENU_W + 30, contentH + 80, c[0], c[1], c[2], panelAlpha);
 
         int rendered = 0;
 
@@ -211,9 +216,9 @@ public class ParametresUI extends Panel {
     private void renderColorEditor(float y, EditableTextField field,
                                    int r, int g, int b, String cfgPrefix) {
         ConfigParametres cfg = ConfigParametres.get();
-        res.drawQuad(MENU_X + 30, y, MENU_W - 60, 70, r / 255f, g / 255f, b / 255f, 1f);
+        res.drawQuad(menuX() + 30, y, MENU_W - 60, 70, r / 255f, g / 255f, b / 255f, 1f);
         String hex = String.format("#%02X%02X%02X", r, g, b);
-        float hx = width / 2f - res.getTextExtent(hex, 1.6f)[0] / 2f;
+        float hx = menuCenterX() - res.getTextExtent(hex, 1.6f)[0] / 2f;
         field.setText(hex);
         field.setPosition(hx, y + 26);
         field.setScale(1.6f);
@@ -245,7 +250,7 @@ public class ParametresUI extends Panel {
     private boolean clickFloatRow(float mx, float my, float y, ConfigParametres.Param p) {
         ConfigParametres cfg = ConfigParametres.get();
         float val = cfg.getFloat(p.key);
-        float vx = MENU_X + MENU_W / 2f + 20;
+        float vx = menuX() + MENU_W / 2f + 20;
         float[] ext = res.getTextExtent(fmtNum(val), 1.3f);
         if (mx >= vx - 30 && mx <= vx - 6 && my >= y && my <= y + ROW_H) {
             if (val > p.min) { cfg.setFloat(p.key, val - p.step); editingFloatKey = null; }
@@ -278,10 +283,10 @@ public class ParametresUI extends Panel {
     private void setupButtons(String primaryLabel, String backLabel, float btnY,
                               boolean hasChanges, float tR, float tG, float tB) {
         saveBtn.text = primaryLabel;
-        saveBtn.x = width / 2f - 210;
+        saveBtn.x = menuCenterX() - 210;
         saveBtn.y = btnY;
         backBtn.text = backLabel;
-        backBtn.x = width / 2f + 10;
+        backBtn.x = menuCenterX() + 10;
         backBtn.y = btnY;
 
         float mr = BlurBackground.menuR, mg = BlurBackground.menuG, mb = BlurBackground.menuB;
@@ -339,7 +344,7 @@ public class ParametresUI extends Panel {
     private void renderFloatField(float y, ConfigParametres.Param p) {
         ConfigParametres cfg = ConfigParametres.get();
         float val = cfg.getFloat(p.key);
-        float vx = MENU_X + MENU_W / 2f + 20;
+        float vx = menuX() + MENU_W / 2f + 20;
         String display = fmtNum(val);
         floatField.setText(display);
         floatField.setPosition(vx + 2, y + 6);
@@ -381,7 +386,7 @@ public class ParametresUI extends Panel {
         for (int vi = 0; vi < visibleIdxs.size(); vi++) {
             int idx = visibleIdxs.get(vi);
             float y = sy + vi * (CAT_H + CAT_GAP);
-            if (mx >= MENU_X && mx <= MENU_X + MENU_W && my >= y && my <= y + CAT_H) {
+            if (mx >= menuX() && mx <= menuX() + MENU_W && my >= y && my <= y + CAT_H) {
                 currentMenu = idx;
                 return;
             }
@@ -438,7 +443,7 @@ public class ParametresUI extends Panel {
                 float y = sy + preambleRows * (ROW_H + ROW_GAP) + rendered * (ROW_H + ROW_GAP);
 
                 if ("bool".equals(p.type)) {
-                    if (mx >= MENU_X && mx <= MENU_X + MENU_W && my >= y && my <= y + ROW_H) {
+                    if (mx >= menuX() && mx <= menuX() + MENU_W && my >= y && my <= y + ROW_H) {
                         cfg.setBool(p.key, !cfg.getBool(p.key));
                         return;
                     }
@@ -524,7 +529,7 @@ public class ParametresUI extends Panel {
     /** Draws the dimming overlay and the centered confirm box. */
     private void renderConfirmPopup() {
         float[] c = res.menuColor();
-        confirmBox.centerOn(width / 2f, 36 + (height - 36) / 2f);
+        confirmBox.centerOn(menuCenterX(), height / 2f);
         res.drawQuad(0, 0, width, height, 0, 0, 0, BlurBackground.dimAlpha());
         res.drawQuad(confirmBox.x, confirmBox.y, confirmBox.w, confirmBox.h, c[0], c[1], c[2], BlurBackground.boxAlpha());
         confirmBox.render();
@@ -549,7 +554,7 @@ public class ParametresUI extends Panel {
         boolean val = cfg.getBool(p.key);
         String prefix = val ? "[x] " : "[ ] ";
         float brightness = val ? 1f : 0.5f;
-        res.drawText(prefix + p.label, MENU_X + 8, y + 5, 1.4f,
+        res.drawText(prefix + p.label, menuX() + 8, y + 5, 1.4f,
             tr * brightness, tg * brightness, tb * brightness);
     }
 
@@ -558,9 +563,9 @@ public class ParametresUI extends Panel {
         ConfigParametres cfg = ConfigParametres.get();
         float val = cfg.getFloat(p.key);
 
-        res.drawText(p.label + ":", MENU_X + 8, y + 5, 1.2f, tr, tg, tb);
+        res.drawText(p.label + ":", menuX() + 8, y + 5, 1.2f, tr, tg, tb);
 
-        float vx = MENU_X + MENU_W / 2f + 20;
+        float vx = menuX() + MENU_W / 2f + 20;
         res.drawText("[-]", vx - 26, y + 5, 1.3f,
             val > p.min ? tr : tr * 0.3f, val > p.min ? tg : tg * 0.3f, val > p.min ? tb : tb * 0.3f);
         res.drawText(fmtNum(val), vx + 2, y + 5, 1.3f, tr, tg, tb);

@@ -2,7 +2,6 @@ package markershape.editor.ui;
 
 import gamegl.gestion.texte.Text;
 import learngl.Shader;
-import markershape.config.ConfigParametres;
 import markershape.editor.ui.menu.BlurBackground;
 import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
@@ -95,29 +94,58 @@ public class UIResources {
         uiShader.unbind();
     }
 
+    /** STB Easy Font is ASCII-only: strip accents for display. */
+    private static String ascii(String s) {
+        if (s == null) return null;
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case 'à': case 'â': case 'ä': b.append('a'); break;
+                case 'é': case 'è': case 'ê': case 'ë': b.append('e'); break;
+                case 'î': case 'ï': b.append('i'); break;
+                case 'ô': case 'ö': b.append('o'); break;
+                case 'ù': case 'û': case 'ü': b.append('u'); break;
+                case 'ç': b.append('c'); break;
+                case 'À': case 'Â': case 'Ä': b.append('A'); break;
+                case 'É': case 'È': case 'Ê': case 'Ë': b.append('E'); break;
+                case 'Î': case 'Ï': b.append('I'); break;
+                case 'Ô': case 'Ö': b.append('O'); break;
+                case 'Ù': case 'Û': case 'Ü': b.append('U'); break;
+                case 'Ç': b.append('C'); break;
+                default:
+                    if (c <= 127) b.append(c);
+                    else b.append('?');
+            }
+        }
+        return b.toString();
+    }
+
     /** Draws a text string at the given position with the given RGB color. */
     public void drawText(String text, float x, float y, float scale,
                          float r, float g, float b) {
-        Text.drawText(textShader, text, x, y, scale, r, g, b);
+        Text.drawText(textShader, ascii(text), x, y, scale, r, g, b);
     }
 
     /** Draws a text string horizontally centered in the given bounding box. */
     public void drawTextCentered(String text, float x, float y, float w, float h,
                                  float scale, float r, float g, float b) {
-        float[] ext = Text.getTextExtent(text, scale);
-        drawText(text, x + (w - ext[0]) / 2f, y + (h - ext[1]) / 2f, scale, r, g, b);
+        String t = ascii(text);
+        float[] ext = Text.getTextExtent(t, scale);
+        Text.drawText(textShader, t, x + (w - ext[0]) / 2f, y + (h - ext[1]) / 2f, scale, r, g, b);
     }
 
     /** Draws a text string horizontally centered around the given X coordinate. */
     public void drawTextCenteredX(String text, float cx, float y, float scale,
                                   float r, float g, float b) {
-        float[] ext = Text.getTextExtent(text, scale);
-        drawText(text, cx - ext[0] / 2f, y, scale, r, g, b);
+        String t = ascii(text);
+        float[] ext = Text.getTextExtent(t, scale);
+        Text.drawText(textShader, t, cx - ext[0] / 2f, y, scale, r, g, b);
     }
 
     /** Returns [width, height] of the given text at the given scale in pixels. */
     public float[] getTextExtent(String text, float scale) {
-        return Text.getTextExtent(text, scale);
+        return Text.getTextExtent(ascii(text), scale);
     }
 
     /** Returns the current menu background color as [R, G, B]. */
@@ -125,10 +153,9 @@ public class UIResources {
         return new float[]{ BlurBackground.menuR, BlurBackground.menuG, BlurBackground.menuB };
     }
 
-    /** Returns the configured text color as [R, G, B] normalized to 0-1. */
+    /** Returns the fixed UI text color as [R, G, B]. */
     public float[] textColor() {
-        ConfigParametres cfg = ConfigParametres.get();
-        return new float[]{ cfg.getFloat("textR") / 255f, cfg.getFloat("textG") / 255f, cfg.getFloat("textB") / 255f };
+        return new float[]{ 0.92f, 0.92f, 0.92f };
     }
 
     /** Frees the compiled shaders and GPU buffers. */
