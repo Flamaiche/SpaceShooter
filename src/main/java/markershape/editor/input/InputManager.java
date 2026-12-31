@@ -4,6 +4,9 @@ import markershape.camera.EditorCamera;
 import markershape.config.ConfigParametres;
 import markershape.editor.Context;
 import markershape.editor.action.*;
+import markershape.editor.input.keys.ContextTouche;
+import markershape.editor.input.keys.KeyBindSystem;
+import markershape.editor.input.keys.Situation;
 import markershape.editor.ui.DragAxisPanel;
 import markershape.editor.ui.UIResources;
 import markershape.shape.ShapeData;
@@ -31,6 +34,7 @@ public class InputManager {
     private final ShapeTools tools;
     private final EditorCamera camera;
     private final DragAxisPanel dragPanel;
+    private final KeyBindSystem keyBinds;
     private final Set<Integer> pressedKeys = new HashSet<>();
     private boolean escDown, prevMouseLeft, mouseLeftDown;
     private boolean rightDown, middleDown, shiftDown;
@@ -46,6 +50,7 @@ public class InputManager {
 
     private boolean marqueeActive;
     private float marqueeEndX, marqueeEndY;
+    private int lastHoverAxis = -1;
 
     private boolean rubberActive;
     private int rubberVertex = -1;
@@ -76,6 +81,20 @@ public class InputManager {
         this.drag = new DragAction(ctx);
         this.clicks = new ClickHandler(ctx, hover, vertex, edge, del, io, tools);
         this.dragPanel = new DragAxisPanel(uiRes);
+        this.keyBinds = new KeyBindSystem(ctx, drag);
+        registerContextBindings();
+    }
+
+    /** Returns the context-aware key binding system. */
+    public KeyBindSystem getKeyBinds() { return keyBinds; }
+
+    /** Registers the initial situation-gated key bindings. */
+    private void registerContextBindings() {
+        keyBinds.registry().register(new ContextTouche(
+            GLFW.GLFW_KEY_P,
+            () -> keyBinds.setPlacementContinu(!keyBinds.isPlacementContinu()),
+            null, null,
+            s -> s.has(Situation.MODE_DRAW)));
     }
 
     /** Returns the floating drag-axis panel widget. */
@@ -92,6 +111,7 @@ public class InputManager {
     /** Applies held arrow keys each frame to rotate the camera (skipped while an overlay is typing). */
     public void processFrameKeys() {
         if (ctx.selection.vertexOverlay.isTyping() || ctx.selection.edgeOverlay.isTyping()) return;
+        keyBinds.update(ctx.window);
         for (int k : pressedKeys) {
             switch (k) {
                 case GLFW.GLFW_KEY_UP    -> camera.rotate(0f, 1f);
@@ -100,6 +120,11 @@ public class InputManager {
                 case GLFW.GLFW_KEY_RIGHT -> camera.rotate(-1f, 0f);
             }
         }
+        // Zoom clavier continu (petit pas constant)
+        boolean ctrl = pressedKeys.contains(GLFW.GLFW_KEY_LEFT_CONTROL) || pressedKeys.contains(GLFW.GLFW_KEY_RIGHT_CONTROL);
+        boolean p = pressedKeys.contains(GLFW.GLFW_KEY_P);
+        if (p && ctrl) { camera.zoom(0.15f); }
+        else if (p && shiftDown) { camera.zoom(-0.15f); }
     }
 
     /**
@@ -149,7 +174,25 @@ public class InputManager {
 
         processDrag(mx, my);
 
+        if (!drag.isDragging() && !grabMode) {
+            if (ctx.isInMode()) updateDragAxisPanel(mx, my);
+            else dragPanel.update(0, 0, false);
+        }
+
         hover.update(mx, my);
+        // Show only the constrained axes on the crosshair while dragging/placing.
+        int mask = (drag.isDragging() || grabMode) ? drag.axisMask : (ctx.isInMode() ? ctx.axisMask : 0);
+        ctx.renderer.setCrosshairAxisMask(mask);
+
+        // Show a local grid on the constraint plane while moving or placing.
+        boolean dragging = drag.isDragging() || grabMode;
+        int constrainMask = dragging ? drag.axisMask : ctx.axisMask;
+        boolean constraintGrid = constrainMask != 0 && constrainMask != 7
+            && (dragging || ctx.isInMode());
+        org.joml.Vector3f gridRef = null;
+        if (constraintGrid) gridRef = dragging ? drag.dragOrigPos : ctx.axisRef();
+        ctx.renderer.setConstraintGrid(constraintGrid, constrainMask, gridRef);
+        dragPanel.clamp(ctx.windowWidth, ctx.windowHeight);
 
         boolean escDownNow = GLFW.glfwGetKey(ctx.window, GLFW.GLFW_KEY_ESCAPE) == GLFW.GLFW_PRESS;
         if (escDownNow && !escDown) {
@@ -207,6 +250,12 @@ public class InputManager {
                 return;
             }
             if (grabMode) { endDrag(); return; }
+            int panelHit = dragPanel.isVisible() ? dragPanel.hoverAxis(mx, my) : -1;
+            if (panelHit >= 0) {
+                applyAxisChoice(panelHit, drag.isDragging() || grabMode);
+                lastHoverAxis = panelHit;
+                return;
+            }
             if (ctx.ui.isOverUI(mx, my) || ctx.selection.isOverOverlay(mx, my)
                 || ctx.selection.siblingPicker.isVisible()) {
                 clicks.mouseClicked(mx, my);
@@ -256,6 +305,7 @@ public class InputManager {
         cfg.setFloat("createColorR", (float) r);
         cfg.setFloat("createColorG", (float) g);
         cfg.setFloat("createColorB", (float) b);
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
         ConfigParametres.sauvegarder();
         System.out.printf("[MarkerShape] couleur pipette (%s) -> (R=%.2f G=%.2f B=%.2f) (creation)%n",
             src, r, g, b);
@@ -376,12 +426,27 @@ public class InputManager {
         if (marqueeActive) { endMarquee(); return; }
     }
 
-    /** Positions the floating axis panel and applies the hovered button live. */
+    /** Positions the floating axis panel and applies the hovered/clicked button live. */
     private void updateDragAxisPanel(float mx, float my) {
-        dragPanel.update(mx, my, drag.isDragging() || grabMode);
-        dragPanel.setAxis(drag.axis);
+        boolean moving = drag.isDragging() || grabMode;
+        boolean placing = !moving && ctx.isInMode();
+        if (!moving && !placing) { dragPanel.update(0, 0, false); lastHoverAxis = -1; return; }
+        if (placing) dragPanel.setFixedPosition(ctx.windowWidth - DragAxisPanel.PANEL_W - 12, 44);
+        else dragPanel.update(mx, my, true);
+        int mask = moving ? drag.axisMask : ctx.axisMask;
+        dragPanel.setAxisMask(mask);
         int ha = dragPanel.hoverAxis(mx, my);
-        if (ha >= 0) drag.axis = ha;
+        if (ha >= 0 && ha != lastHoverAxis) {
+            applyAxisChoice(ha, moving);
+        }
+        lastHoverAxis = ha;
+    }
+
+    private void applyAxisChoice(int choice, boolean moving) {
+        int mask = moving ? drag.axisMask : ctx.axisMask;
+        int newMask = (choice == 0) ? 0 : normMask(mask ^ (1 << (choice - 1)));
+        if (moving) drag.axisMask = newMask;
+        else ctx.axisMask = newMask;
     }
 
     private final org.joml.Vector3f orbitPivot = new org.joml.Vector3f();
@@ -449,12 +514,6 @@ public class InputManager {
             if (key == GLFW.GLFW_KEY_C) { tools.copySelected(); return; }
             if (key == GLFW.GLFW_KEY_V) { tools.pasteSelected(); return; }
             if (key == GLFW.GLFW_KEY_A) { tools.selectAll(); return; }
-            if (key == GLFW.GLFW_KEY_P) { camera.zoom(1f); return; }
-        }
-
-        if (shift && key == GLFW.GLFW_KEY_P) {
-            camera.zoom(-1f);
-            return;
         }
 
         if (key == GLFW.GLFW_KEY_H) {
@@ -463,11 +522,11 @@ public class InputManager {
         }
 
         if (key == GLFW.GLFW_KEY_T && !ctx.creatingFace && ctx.renderer.getShapeData() != null) {
-            clicks.onNewTrace();
+            clicks.onNewDraw();
             return;
         }
         if (key == GLFW.GLFW_KEY_ENTER && ctx.creatingFace) {
-            clicks.closeTrace();
+            clicks.confirmFaceTool();
             return;
         }
         if (key == GLFW.GLFW_KEY_ENTER && ctx.faceSelectPending) {
@@ -475,12 +534,24 @@ public class InputManager {
             return;
         }
         if (key == GLFW.GLFW_KEY_N && ctx.renderer.getShapeData() != null) {
-            tools.prepareFaceFromSelection();
+            // outil face
+            clicks.onNewFaceTool();
             return;
         }
         if (key == GLFW.GLFW_KEY_TAB && drag.isDragging()) {
             grabMode = !grabMode;
             return;
+        }
+        if (drag.isDragging() || grabMode) {
+            // X / C / V : touches alignées (rangée bas) pour contraindre X / Y / Z
+            if (key == GLFW.GLFW_KEY_X) { drag.axisMask = normMask(drag.axisMask ^ 1); return; }
+            if (key == GLFW.GLFW_KEY_C && !ctrl) { drag.axisMask = normMask(drag.axisMask ^ 2); return; }
+            if (key == GLFW.GLFW_KEY_V && !ctrl) { drag.axisMask = normMask(drag.axisMask ^ 4); return; }
+        } else if (ctx.isInMode()) {
+            if (key == GLFW.GLFW_KEY_X) { ctx.axisMask = normMask(ctx.axisMask ^ 1); return; }
+            if (key == GLFW.GLFW_KEY_C && !ctrl) { ctx.axisMask = normMask(ctx.axisMask ^ 2); return; }
+            if (key == GLFW.GLFW_KEY_V && !ctrl) { ctx.axisMask = normMask(ctx.axisMask ^ 4); return; }
+            if (key == GLFW.GLFW_KEY_L && !ctrl && ctx.creatingVertex) { ctx.chainLocked = !ctx.chainLocked; return; }
         }
 
         if (key == GLFW.GLFW_KEY_K) {
@@ -513,6 +584,8 @@ public class InputManager {
             ctx.ui.showConfirmDelete();
         }
     }
+
+    private static int normMask(int m) { m &= 7; return m == 7 ? 0 : m; }
 
     /** Resets the camera to a front view framed on the shape's bounding box. */
     private void resetViewToFront() {

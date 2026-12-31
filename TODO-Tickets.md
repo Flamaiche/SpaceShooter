@@ -16,10 +16,10 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 
 ## Ticket 2 — Système de touches/contextes (fondation)
 **But** : actions déclenchées par combo + situation (flag string).
-- [ ] Adapter le prototype `origin/dev:learngl/commandes/ComboTouche.java` + `Touche.java` à `markershape`.
-- [ ] Registre d'actions avec `combo + flagsSituation[]` requis.
-- [ ] Flags string de situation (ex: `mode.draw`, `mode.face`, `mode.drag`, `sel.vertex`, `axis.active`, `layer.active`, `placement.continu`).
-- [ ] Exemples cibles: parallèle à un axe, perpendiculaire à un axe, placement continu.
+- [x] Adapter le prototype `origin/dev:learngl/commandes/ComboTouche.java` + `Touche.java` à `markershape` (`editor/input/keys/`).
+- [x] Registre d'actions avec `combo + flagsSituation[]` requis (`KeyBindRegistry`, `ContextTouche`, `ComboTouche`, `KeyBindSystem`).
+- [x] Flags string de situation (`Situation`: `mode.draw`, `mode.face`, `mode.drag`, `mode.idle`, `axis.active`, `sel.vertex`, `sel.edge`, `placement.continu`).
+- [ ] Exemples cibles: parallèle à un axe, perpendiculaire à un axe, placement continu (base posée: `P` toggle continu en `mode.draw`; actions parallèle/perpendiculaire à brancher sur le système).
 - [ ] Doc touches mise à jour.
 
 ## Ticket 3 — Layers (cœur)
