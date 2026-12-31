@@ -529,6 +529,10 @@ public class ShapeRenderer {
     }
     /** Sets the magnetic snap target marker. */
     public void setSnapPoint(org.joml.Vector3f p) { constructionLines.setSnapPoint(p); }
+    /** Sets the blueprint clone wireframe lines. */
+    public void setBlueprintLines(java.util.List<markershape.editor.layer.ConstructionLine> lines) {
+        constructionLines.setBlueprintLines(lines);
+    }
     /** Shows/hides the grid. */
     public void setGridVisible(boolean v) { grid.setGridVisible(v); }
     /** Shows/hides the local grid for the active axis/plane constraint. */

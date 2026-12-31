@@ -107,6 +107,10 @@ public class InputManager {
                 b[0], () -> ctx.axisMask = b[1], null, null,
                 s -> s.has(Situation.MODE_DRAW)));
         }
+        keyBinds.registry().register(new ContextTouche(
+            GLFW.GLFW_KEY_J,
+            () -> { if (ctx.onBlueprintToggle != null) ctx.onBlueprintToggle.run(); },
+            null, null, null));
     }
 
     /** Returns the floating drag-axis panel widget. */
@@ -197,6 +201,7 @@ public class InputManager {
         }
 
         hover.update(mx, my);
+        if (ctx.blueprintActive && ctx.onBlueprintUpdate != null) ctx.onBlueprintUpdate.run();
         if (ctx.creatingGuide && ctx.guideFirst != null
             && !ctx.ui.isOverUI(mx, my) && !ctx.selection.isOverOverlay(mx, my)
             && !ctx.ui.toolParams.isOpen() && !ctx.ui.prefabs.isOpen()) {

@@ -175,6 +175,11 @@ public class ClickHandler {
     private void handleViewClick(float mx, float my) {
         if (ctx.renderer.getShapeData() == null) return;
 
+        if (ctx.blueprintActive) {
+            if (ctx.onBlueprintStamp != null) ctx.onBlueprintStamp.run();
+            return;
+        }
+
         if (ctx.creatingGuide) {
             org.joml.Vector3f pos = ctx.resolvePlacement(mx, my);
             if (ctx.guideFirst == null) {
@@ -289,6 +294,7 @@ public class ClickHandler {
 
     /** Cancels the current modal state (dialog, menu, mode, or selection) step by step. */
     public void handleEscape() {
+        if (ctx.blueprintActive) { if (ctx.onBlueprintToggle != null) ctx.onBlueprintToggle.run(); return; }
         if (ctx.ui.isConfirmSaveVisible()) { ctx.ui.closeConfirmSave(); return; }
         if (ctx.ui.isConfirmDeleteVisible()) { ctx.ui.closeConfirmDelete(); return; }
         if (ctx.help != null && ctx.help.isVisible()) { ctx.help.hide(); return; }

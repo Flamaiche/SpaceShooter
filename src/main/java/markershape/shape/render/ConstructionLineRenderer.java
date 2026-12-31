@@ -18,6 +18,7 @@ public final class ConstructionLineRenderer {
     private List<ConstructionLine> alignment;
     private ConstructionLine preview;
     private Vector3f snapPoint;
+    private List<ConstructionLine> blueprint;
     private Matrix4f lastView;
     private boolean dirty = true;
 
@@ -47,6 +48,12 @@ public final class ConstructionLineRenderer {
         dirty = true;
     }
 
+    /** Sets the blueprint clone wireframe lines. */
+    public void setBlueprintLines(List<ConstructionLine> lines) {
+        this.blueprint = lines;
+        dirty = true;
+    }
+
     /** Marks the geometry dirty so it is rebuilt on the next render. */
     public void rebuild() { dirty = true; }
 
@@ -72,6 +79,9 @@ public final class ConstructionLineRenderer {
             for (ConstructionLine l : alignment) segment(b, cam, l, 1.2f, 0.35f, 0.85f, 1f);
         }
         if (preview != null) segment(b, cam, preview, PREVIEW_PIXELS, 0.45f, 0.95f, 0.55f);
+        if (blueprint != null) {
+            for (ConstructionLine l : blueprint) segment(b, cam, l, 2f, 0.35f, 0.95f, 0.85f);
+        }
         if (snapPoint != null) {
             float h = halfPx(cam, snapPoint.x, snapPoint.y, snapPoint.z, 5f);
             b.pquad(snapPoint.x, snapPoint.y, snapPoint.z,
@@ -84,7 +94,8 @@ public final class ConstructionLineRenderer {
     /** Renders the guides, rebuilding geometry when the view or lines changed. */
     public void render(Matrix4f view, Matrix4f projection, int screenW, int screenH) {
         if ((lines == null || lines.isEmpty())
-            && (alignment == null || alignment.isEmpty()) && preview == null && snapPoint == null) {
+            && (alignment == null || alignment.isEmpty()) && preview == null
+            && snapPoint == null && (blueprint == null || blueprint.isEmpty())) {
             if (tri.hasGeometry()) { tri.release(); lastView = null; dirty = true; }
             return;
         }

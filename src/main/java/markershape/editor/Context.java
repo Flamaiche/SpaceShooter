@@ -53,6 +53,11 @@ public class Context {
     /** Axis constraint mask (bit1=X, bit2=Y, bit4=Z). 0 or 7 = free. */
     public int axisMask = 0;
 
+    public boolean blueprintActive;
+    public Runnable onBlueprintToggle;
+    public Runnable onBlueprintUpdate;
+    public Runnable onBlueprintStamp;
+
     public Runnable onGoToMenu;
 
     /** Stores the shared collaborators of the editor. */

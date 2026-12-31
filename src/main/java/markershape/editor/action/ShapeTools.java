@@ -1,6 +1,7 @@
 package markershape.editor.action;
 
 import markershape.editor.Context;
+import markershape.editor.layer.ConstructionLine;
 import markershape.shape.Edge;
 import markershape.shape.Face;
 import markershape.shape.ShapeData;
@@ -889,4 +890,77 @@ public class ShapeTools {
         return false;
     }
 
+
+    private Vector3f blueprintAnchor;
+    private Vector3f blueprintOffset = new Vector3f();
+    private List<ConstructionLine> blueprintLines = new ArrayList<>();
+
+    /** Captures the current selection (or whole active layer) as a blueprint following the cursor. */
+    public void toggleBlueprint(float mx, float my) {
+        if (ctx.blueprintActive) {
+            cancelBlueprint();
+            return;
+        }
+        ShapeData d = ctx.renderer.getShapeData();
+        if (d == null || d.vertices.isEmpty()) return;
+        TreeSet<Integer> vIds = new TreeSet<>(activeVertices());
+        if (vIds.isEmpty()) vIds.addAll(d.vertices.keySet());
+        blueprintLines.clear();
+        for (Edge e : d.edges.values()) {
+            if (!vIds.contains(e.a) || !vIds.contains(e.b)) continue;
+            Vertex a = d.vertices.get(e.a), b = d.vertices.get(e.b);
+            if (a == null || b == null) continue;
+            blueprintLines.add(new ConstructionLine(a.x, a.y, a.z, b.x, b.y, b.z));
+        }
+        if (blueprintLines.isEmpty()) {
+            for (int id : vIds) {
+                Vertex v = d.vertices.get(id);
+                if (v == null) continue;
+                blueprintLines.add(new ConstructionLine(v.x - 0.08f, v.y, v.z, v.x + 0.08f, v.y, v.z));
+            }
+        }
+        ctx.blueprintActive = true;
+        blueprintAnchor = ctx.resolvePlacement(mx, my);
+        updateBlueprint(mx, my);
+    }
+
+    /** Clears the active blueprint preview. */
+    public void cancelBlueprint() {
+        ctx.blueprintActive = false;
+        blueprintAnchor = null;
+        blueprintOffset.set(0f, 0f, 0f);
+        blueprintLines.clear();
+        ctx.renderer.setBlueprintLines(null);
+    }
+
+    /** Updates the blueprint wireframe offset from the captured anchor to the cursor. */
+    public void updateBlueprint(float mx, float my) {
+        if (!ctx.blueprintActive || blueprintAnchor == null) return;
+        Vector3f cur = ctx.resolvePlacement(mx, my);
+        float step = ctx.toolSettings.stepWorld();
+        blueprintOffset.set(
+            Math.round((cur.x - blueprintAnchor.x) / step) * step,
+            Math.round((cur.y - blueprintAnchor.y) / step) * step,
+            Math.round((cur.z - blueprintAnchor.z) / step) * step);
+        List<ConstructionLine> preview = new ArrayList<>(blueprintLines.size());
+        for (ConstructionLine l : blueprintLines) {
+            preview.add(new ConstructionLine(
+                l.ax + blueprintOffset.x, l.ay + blueprintOffset.y, l.az + blueprintOffset.z,
+                l.bx + blueprintOffset.x, l.by + blueprintOffset.y, l.bz + blueprintOffset.z));
+        }
+        ctx.renderer.setBlueprintLines(preview);
+    }
+
+    /** Stamps the blueprint offset into the active layer and keeps the blueprint active. */
+    public void stampBlueprint() {
+        if (!ctx.blueprintActive) return;
+        float dx = blueprintOffset.x, dy = blueprintOffset.y, dz = blueprintOffset.z;
+        if (dx * dx + dy * dy + dz * dz < 1e-8f) return;
+        ctx.undoredo.snapshot(ctx.layers);
+        TreeSet<Integer> vIds = new TreeSet<>(activeVertices());
+        if (vIds.isEmpty()) vIds.addAll(ctx.layers.activeData().vertices.keySet());
+        dupliTranslate(vIds, dx, dy, dz, 1);
+        ctx.exitModes();
+        ctx.renderer.rebuild();
+    }
 }

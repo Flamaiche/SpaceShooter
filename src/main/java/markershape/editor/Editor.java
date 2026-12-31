@@ -87,6 +87,13 @@ public class Editor {
         hover = new HoverManager(ctx);
         ctx.help = new markershape.editor.ui.overlay.HelpOverlay(uiResources);
         input = new InputManager(ctx, hover, vertex, edge, del, io, tools, camera, uiResources);
+        ctx.onBlueprintToggle = () -> {
+            if (ctx.blueprintActive) tools.cancelBlueprint();
+            else tools.toggleBlueprint(input.getMouseX(), input.getMouseY());
+        };
+        ctx.onBlueprintUpdate = () -> tools.updateBlueprint(input.getMouseX(), input.getMouseY());
+        ctx.onBlueprintStamp = () -> tools.stampBlueprint();
+
         editorUI.toolParams.bindSettings(ctx.toolSettings);
         editorUI.setPrefabSaveCallback(this::saveSelectionPrefab);
         editorUI.setToolCallbacks(this::applyDupli, this::applyMove, this::applyPrimitive, this::applyPrefab);
