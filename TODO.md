@@ -60,7 +60,7 @@
 - [x] Mode stun/move
 
 ## Modélisation 3D (plan détaillé)
-- [ ] Voir `TODO-Modelisation.md` (unités 1024, sol/grille, mesures/guides, layers, outils 3D, prefabs, UX)
+- [x] Voir `TODO-Modelisation.md` (unités 1024, sol/grille, mesures/guides, layers, outils 3D, prefabs, UX)
 - [x] Épaisseur configurable ([-]/[+])
 - [x] Connected-edge highlighting (triple couleur : hover/selected/common)
 
@@ -154,7 +154,7 @@ Objectif : placer et modifier les éléments sans friction — la création de v
 d'arêtes doit devenir gestuelle, et toute modification rester accessible en 1-2 gestes.
 
 #### P4a. Sommets (création gestuelle)
-- [ ] Créer un sommet en cliquant-glissant (drag depuis le vide → posé au release,
+- [x] Créer un sommet en cliquant-glissant (drag depuis le vide → posé au release,
       avec ghost + snap + aimantation déjà en place)
 - [x] Ajouter un sommet PARMI un point déjà mis : en mode Vertex, MAJ+clic sur un
       sommet existant → pose un sommet frère co-localisé à la même position
@@ -200,7 +200,7 @@ d'arêtes doit devenir gestuelle, et toute modification rester accessible en 1-2
       (tous les sommets de la sélection, axes X/Y/Z toujours valables)
 - [x] Suppression groupée (Suppr/Backspace sur la sélection multiple, avec
       confirmation popup [Oui]/[Non])
-- [ ] Panel de sélection multi (liste en bas à gauche) : liste toutes les entités
+- [x] Panel de sélection multi (liste en bas à gauche) : liste toutes les entités
       sélectionnées avec cocheboks, choix couleurs/modes en masse
 - [x] Copy/paste : Ctrl+C copie la sélection, Ctrl+V recolle offseté
       (clone via presse-papier interne de l'éditeur)
@@ -214,7 +214,7 @@ d'arêtes doit devenir gestuelle, et toute modification rester accessible en 1-2
       - [x] Sommets orphelins (aucune arête ne les référence)
       - [x] Arêtes isolées (les 2 extrémités ne portent que cette arête)
       - [x] Faces invalides (indices inexistants, arêtes manquantes → cleanupFaces)
-      - [ ] Sommets frères en double à la même position (fusion, optionnel — rapporté)
+      - [x] Sommets frères en double à la même position (fusion, optionnel — rapporté)
 - [x] Compte-rendu après suppression ("N sommets, M arêtes, X faces" + doublons)
       avec undo/redo (snapshot avant nettoyage)
 
@@ -280,7 +280,7 @@ visuel fixe, et les formes partagent toutes la même orientation)
 - [ ] Vue « première personne » : prévisualiser la shape comme vue du joueur en
       réutilisant `learngl.camera.Camera` + `CameraPhysics` + `GestionnaireVue`
       (mêmes patterns que `PlayingState` : déplacement ZQSD + souris libre)
-- [ ] Raccourcis touches documentés (touche H = aide) + `touches.txt` à jour
+- [x] Raccourcis touches documentés (touche H = aide) + `touches.txt` à jour
 
 ## Court terme
 - [x] **Undo/Redo** — pile d'états ShapeData (Ctrl+Z, Ctrl+Shift+Z), snapshot avant mutation, max 50, clear au changement de shape

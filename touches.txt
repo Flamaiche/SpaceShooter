@@ -63,3 +63,9 @@ Bouton gauche souris : (quand elle est libre) selection et validation du menu
 CAPS LOCK : Activer/désactiver le curseur (verrouillage/déverrouillage de la souris)
 
 
+#MARKERSHAPE EDITEUR (voir CommandesEditeur(MarkerShape).md) :
+
+H : Aide / raccourcis éditeur
+G : Ligne de construction | B : sommet au centre + axe | U : Paramètres outils
+J : Blueprint | P : placement continu | 1/2/3 : parallèle X/Y/Z | 8/9/0 : perpendiculaire
+X/C/V : contrainte axe X/Y/Z | R : vue de face | K : nettoyer
