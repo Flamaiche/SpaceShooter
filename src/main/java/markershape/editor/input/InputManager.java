@@ -98,6 +98,15 @@ public class InputManager {
             () -> keyBinds.setPlacementContinu(!keyBinds.isPlacementContinu()),
             null, null,
             s -> s.has(Situation.MODE_DRAW)));
+        int[][] axisBinds = {
+            { GLFW.GLFW_KEY_1, 1 }, { GLFW.GLFW_KEY_2, 2 }, { GLFW.GLFW_KEY_3, 4 },
+            { GLFW.GLFW_KEY_8, 6 }, { GLFW.GLFW_KEY_9, 5 }, { GLFW.GLFW_KEY_0, 3 }
+        };
+        for (int[] b : axisBinds) {
+            keyBinds.registry().register(new ContextTouche(
+                b[0], () -> ctx.axisMask = b[1], null, null,
+                s -> s.has(Situation.MODE_DRAW)));
+        }
     }
 
     /** Returns the floating drag-axis panel widget. */

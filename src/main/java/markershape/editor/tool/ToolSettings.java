@@ -9,6 +9,8 @@ public final class ToolSettings {
     public float dupliStepUnits = Measurements.STEP;
     public int dupliCount = 2;
     public float primitiveSizeUnits = 4 * Measurements.STEP;
+    /** 0 = sélection, 1 = calque actif, 2 = tous les calques. */
+    public int moveScope = 1;
 
     /** Returns the dupli-translation offset in world units for one step. */
     public float stepWorld() {

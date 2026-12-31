@@ -26,6 +26,7 @@ public class HelpOverlay extends AutoWindow {
         "B : sommet au centre de la sélection + placement axial (X/C/V)",
         "U : paramètres outils (dupli-translation, primitives, prefabs)",
         "P : placement continu au maintien du clic en mode Dessiner",
+        "1/2/3 : contrainte parallèle à X/Y/Z ; 8/9/0 : perpendiculaire à X/Y/Z (plan)",
         "Mode Dessiner : clic sur un sommet existant = connexion (pas de doublon)",
         "Échap : quitter le mode / fermer les fenêtres",
     };

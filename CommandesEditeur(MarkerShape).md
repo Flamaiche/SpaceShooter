@@ -225,4 +225,5 @@ Fichier : `data/markershape/config/parametres.json`
 | **Sommet centre + axe** | **B** ou Outils > *Sommet centre + placement axial* | Pose un sommet au barycentre de la sélection puis ouvre le placement relié contraint sur l'axe actif |
 | **Paramètres outils** | **U** ou Outils > *Paramètres outils* | Dupli-translation (direction X/Y/Z, sens, pas en u, nombre) ; primitives au curseur (Plan 4, Cube 8, Cercle 16, Cylindre 32 sommets max) ; import prefab `.json` depuis `data/markershape/prefabs/` (32 sommets max) |
 | **Placement continu** | **P** en mode Dessiner, puis clic maintenu | Pose/relie des sommets au pas tant que le clic est maintenu |
+| **Contrainte contextuelle** | **1/2/3** (parallèle à X/Y/Z), **8/9/0** (perpendiculaire à X/Y/Z = plan YZ/XZ/XY) | Liaisons `ContextTouche` actives uniquement en `mode.draw` (flags de situation) |
 

@@ -552,16 +552,38 @@ public class ShapeTools {
 
     /** Translates ALL the model's vertices by the given delta (world origin shift). */
     public void translateAll(float dx, float dy, float dz) {
+        int scope = ctx.toolSettings.moveScope;
         ShapeData data = ctx.renderer.getShapeData();
         if (data == null || data.vertices.isEmpty()) return;
-        ctx.undoredo.snapshot(data);
-        for (Vertex v : data.vertices.values()) {
-            v.x += dx;
-            v.y += dy;
-            v.z += dz;
+        if (scope == 0) {
+            TreeSet<Integer> verts = activeVertices();
+            if (verts.isEmpty()) return;
+            ctx.undoredo.snapshot(data);
+            for (int id : verts) {
+                Vertex v = data.vertices.get(id);
+                if (v == null) continue;
+                v.x += dx; v.y += dy; v.z += dz;
+            }
+        } else if (scope == 2) {
+            for (markershape.editor.layer.Layer l : ctx.layers.layers()) {
+                if (l.data == null || l.data.vertices.isEmpty()) continue;
+                ctx.undoredo.snapshot(l.data);
+                for (Vertex v : l.data.vertices.values()) {
+                    v.x += dx; v.y += dy; v.z += dz;
+                }
+            }
+            markershape.editor.layer.Layer active = ctx.layers.active();
+            ctx.renderer.setShapeData(active.data);
+        } else {
+            ctx.undoredo.snapshot(data);
+            for (Vertex v : data.vertices.values()) {
+                v.x += dx;
+                v.y += dy;
+                v.z += dz;
+            }
         }
         ctx.renderer.rebuild();
-        learngl.LogFile.logf("[MarkerShape] origine deplacee de (%.2f, %.2f, %.2f)", dx, dy, dz);
+        learngl.LogFile.logf("[MarkerShape] deplacement (scope=%d) de (%.2f, %.2f, %.2f)", scope, dx, dy, dz);
     }
 
     /** Selects every vertex of the model as a multi-selection. */

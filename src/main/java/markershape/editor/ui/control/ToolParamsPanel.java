@@ -11,10 +11,10 @@ import java.util.function.Consumer;
 /** Floating popup for dupli-translation and primitive parameters, anchored beside the left side bar. */
 public final class ToolParamsPanel extends Panel {
     public static final float W = 264f;
-    public static final float H = 246f;
+    public static final float H = 292f;
 
     private ToolSettings settings;
-    private final Runnable onDupli, onClose;
+    private final Runnable onDupli, onMove, onClose;
     private Runnable onPrefabs;
     private final Consumer<String> onPrimitive;
     private boolean open;
@@ -22,11 +22,12 @@ public final class ToolParamsPanel extends Panel {
 
     /** Creates the panel bound to shared tool settings and action callbacks. */
     public ToolParamsPanel(UIResources res, ToolSettings settings,
-                           Runnable onDupli, Consumer<String> onPrimitive,
+                           Runnable onDupli, Runnable onMove, Consumer<String> onPrimitive,
                            Runnable onPrefabs, Runnable onClose) {
         super(res);
         this.settings = settings;
         this.onDupli = onDupli;
+        this.onMove = onMove;
         this.onPrimitive = onPrimitive;
         this.onPrefabs = onPrefabs;
         this.onClose = onClose;
@@ -91,6 +92,15 @@ public final class ToolParamsPanel extends Panel {
             if (onPrefabs != null) onPrefabs.run();
             return true;
         }
+        if (ly >= 246 && ly < 266) {
+            if (hit(lx, 8, 88)) { settings.moveScope = 0; return true; }
+            if (hit(lx, 92, 172)) { settings.moveScope = 1; return true; }
+            if (hit(lx, 176, 250)) { settings.moveScope = 2; return true; }
+        }
+        if (ly >= 268 && ly < 290 && hit(lx, 8, 250)) {
+            if (onMove != null) onMove.run();
+            return true;
+        }
         return true;
     }
 
@@ -112,6 +122,7 @@ public final class ToolParamsPanel extends Panel {
         float a = BlurBackground.panelAlpha();
         res.drawQuad(x + 4, y + 102, W - 8, 22, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
         res.drawQuad(x + 4, y + 200, W - 8, 24, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
+        res.drawQuad(x + 4, y + 268, W - 8, 22, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
     }
 
     @Override
@@ -148,7 +159,14 @@ public final class ToolParamsPanel extends Panel {
         res.drawText((long) settings.primitiveSizeUnits + " u", x0 + 60, y0 + 176, 0.95f, r, g, b);
         res.drawText("+", x0 + 152, y0 + 176, 1.1f, r, g, b);
         res.drawText("Importer un prefab (.json, <=32 sommets)", x0 + 14, y0 + 205, 0.9f, r, g, b);
-        res.drawText("Dupli : sélectionnez des sommets d'abord", x0 + 8, y0 + 228, 0.8f,
-            r * 0.75f, g * 0.75f, b * 0.75f);
+        res.drawText("Déplacer l'ensemble :", x0 + 8, y0 + 230, 0.85f, r, g, b);
+        String[] scopes = { "[Sélect]", "[Calque]", "[Tous]" };
+        float[] sx = { 12f, 96f, 180f };
+        for (int i = 0; i < 3; i++) {
+            boolean active = settings.moveScope == i;
+            res.drawText(scopes[i], x0 + sx[i], y0 + 250, 0.9f,
+                active ? 0.4f : r, active ? 0.9f : g, active ? 1f : b);
+        }
+        res.drawText("Déplacer d'un pas (Dir + Pas)", x0 + 14, y0 + 272, 1.0f, r, g, b);
     }
 }

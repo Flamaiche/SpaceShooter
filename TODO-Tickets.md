@@ -10,7 +10,7 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [x] Déplacer tous les outils dans des barres latérales gauche/droite (layout initial: gauche outils, droite actions/infos).
   - Gauche (outils/modes) : Nouveau/Point/Arête/Face, Outils (subdiv/extrude/fill/weld/clean/duplicate/delete), Origine, Aimant/Grille/Pas.
   - Droite (contexte/propriétés) : Filtres/affichage, Layers (quand implémenté), Infos sélection/mesures, Sauvegarder/Quitter.
-- [ ] Retirer/neutraliser le changement de couleur dans les paramètres restants (ColorPanel création: couleur fixe ou masqué selon décision UI).
+- [x] Retirer/neutraliser le changement de couleur dans les paramètres restants (`ColorPanel` masqué en permanence, couleurs fixes).
 - [x] Mettre à jour les zones de consommation souris (`isOverUI`) selon le nouveau layout.
 - [x] Vérif: `./gradlew -q compileJava`.
 
@@ -20,7 +20,7 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [x] Registre d'actions avec `combo + flagsSituation[]` requis (`KeyBindRegistry`, `ContextTouche`, `ComboTouche`, `KeyBindSystem`).
 - [x] Flags string de situation (`Situation`: `mode.draw`, `mode.face`, `mode.drag`, `mode.idle`, `axis.active`, `sel.vertex`, `sel.edge`, `placement.continu`).
 - [x] Exemples cibles: parallèle à un axe, perpendiculaire à un axe (`Measurements.axisRelation` affiche la relation du guide), placement continu (`P` toggle continu en `mode.draw` + répétition au clic maintenu).
-- [ ] Doc touches mise à jour.
+- [x] Doc touches mise à jour (`CommandesEditeur(MarkerShape).md`, `HelpOverlay`).
 
 ## Ticket 3 — Layers (cœur)
 **But** : workflow Blender (pièce par pièce, non destructif).
@@ -28,7 +28,7 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [x] Seul layer actif éditable (le renderer n'affiche/édite que `activeData()`).
 - [x] UI layer list (barre gauche): ajouter, supprimer, renommer, monter/descendre, dupliquer, cacher/verrouiller, actif (`LayerPanel`).
 - [x] Contenu enregistré en format éditeur multi-layers (`ShapeLoader.saveLayers/loadLayers`) ; fantôme : seul le layer actif est visible/éditable.
-- [ ] Déplacer ensemble: 3 modes (sélection / layer actif / tous les layers).
+- [x] Déplacer ensemble: 3 modes (sélection / calque actif / tous les calques) via `ToolSettings.moveScope` + `ShapeTools.translateAll` (panneau `U`).
 - [x] Export jeu = forme finale fusionnée (`LayerStack.mergedForExport()`); format éditeur conserve les layers.
 - [x] Undo/redo compatible layers (`ShapeIO.loadShapeData` met à jour `active().data`).
 
@@ -36,7 +36,7 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [x] Entités “construction line” non affectives (pas dans export jeu), propres au layer (`ConstructionLine`, `ConstructionLineRenderer`).
 - [x] Création/suppression par l'utilisateur (`G` ou Outils > Ligne de construction / Effacer les lignes du calque), rendu guide distinct.
 - [x] Enregistrées avec le layer (`ShapeLoader.saveLayers/loadLayers`); fantômes seulement dans le layer précis (layer actif).
-- [ ] Snap/alignement utilisables (parallèle/perpendiculaire via système de touches contextuel).
+- [x] Snap/alignement utilisables (parallèle `1/2/3` / perpendiculaire `8/9/0` via `ContextTouche`, relation affichée par `Measurements`).
 
 ## Ticket 5 — Mesures permanentes
 - [x] Overlay coords/delta/longueur/distance toujours visible dans la barre droite (`Measurements`).

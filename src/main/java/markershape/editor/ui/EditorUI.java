@@ -44,7 +44,7 @@ public class EditorUI extends Panel {
     public final LayerPanel layerPanel;
     public final ToolParamsPanel toolParams;
     public final PrefabPanel prefabs;
-    private Runnable onDupliAction;
+    private Runnable onDupliAction, onMoveAction;
     private java.util.function.Consumer<String> onPrimitiveAction;
     private java.util.function.Consumer<String> onPrefabAction;
     private float lastMenuR = -1f, lastMenuG = -1f, lastMenuB = -1f;
@@ -85,6 +85,7 @@ public class EditorUI extends Panel {
             () -> { });
         toolParams = new ToolParamsPanel(res, null,
             () -> { if (onDupliAction != null) onDupliAction.run(); },
+            () -> { if (onMoveAction != null) onMoveAction.run(); },
             kind -> { if (onPrimitiveAction != null) onPrimitiveAction.accept(kind); },
             () -> { },
             () -> { });
@@ -284,10 +285,11 @@ public class EditorUI extends Panel {
     }
 
     /** Sets the callbacks invoked by the tool-parameters and prefab popups. */
-    public void setToolCallbacks(Runnable onDupli,
+    public void setToolCallbacks(Runnable onDupli, Runnable onMove,
                                  java.util.function.Consumer<String> onPrimitive,
                                  java.util.function.Consumer<String> onPrefab) {
         this.onDupliAction = onDupli;
+        this.onMoveAction = onMove;
         this.onPrimitiveAction = onPrimitive;
         this.onPrefabAction = onPrefab;
     }
@@ -299,7 +301,7 @@ public class EditorUI extends Panel {
     }
 
     /** Shows or hides the colour picker used while placing new geometry. */
-    public void setColorPanelVisible(boolean v) { color.setShown(v); }
+    public void setColorPanelVisible(boolean v) { color.setShown(false); }
 
     /** Renders the entity list panel (drawn separately from side bars). */
     public void renderEntityList() {
