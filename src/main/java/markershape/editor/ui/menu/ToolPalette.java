@@ -28,13 +28,16 @@ public class ToolPalette extends Panel {
     public static final int TOOL_COPY = 8;
     public static final int TOOL_PASTE = 9;
     public static final int TOOL_HELP = 10;
+    public static final int TOOL_GUIDE = 11;
+    public static final int TOOL_CLEAR_GUIDES = 12;
 
     private static final String[] LABELS = {
         "Sélectionner",
         "Subdiviser une arête", "Extruder une arête", "Remplir un contour", "Créer une face (sélection)",
         "Fusionner des sommets", "Nettoyer la forme",
         "Dupliquer la sélection", "Copier", "Coller",
-        "Aide raccourcis"
+        "Aide raccourcis",
+        "Ligne de construction", "Effacer les lignes du calque"
     };
 
     private static final String[] KEYS = {
@@ -42,7 +45,7 @@ public class ToolPalette extends Panel {
         "S", "E", "F", "N",
         "M", "K",
         "Ctrl+D", "Ctrl+C", "Ctrl+V",
-        "H"
+        "H", "G", ""
     };
 
     // index of the last row of each group (a divider is drawn after it)

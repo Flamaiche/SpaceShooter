@@ -44,6 +44,11 @@ public class Context {
     public final java.util.ArrayList<Integer> faceSelectLoop = new java.util.ArrayList<>();
     public boolean faceSelectPending;
 
+    /** Construction-line placement state (non-affective guide on the active layer). */
+    public boolean creatingGuide;
+    public Vector3f guideFirst;
+    public Vector3f guidePreview;
+
     /** Axis constraint mask (bit1=X, bit2=Y, bit4=Z). 0 or 7 = free. */
     public int axisMask = 0;
 
@@ -72,11 +77,15 @@ public class Context {
         chainStep = 0;
         faceSelectPending = false;
         faceSelectLoop.clear();
+        creatingGuide = false;
+        guideFirst = null;
+        guidePreview = null;
+        renderer.setConstructionPreview(null);
         renderer.clearFaceSelectPreview();
     }
 
     /** Returns whether a vertex/edge/face creation mode is active. */
-    public boolean isInMode() { return creatingVertex || creatingEdge || creatingFace; }
+    public boolean isInMode() { return creatingVertex || creatingEdge || creatingFace || creatingGuide; }
 
     /**
      * Resolves the world position for a new point under the cursor: magnetic

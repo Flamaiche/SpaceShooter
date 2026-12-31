@@ -180,6 +180,14 @@ public class InputManager {
         }
 
         hover.update(mx, my);
+        if (ctx.creatingGuide && ctx.guideFirst != null
+            && !ctx.ui.isOverUI(mx, my) && !ctx.selection.isOverOverlay(mx, my)) {
+            org.joml.Vector3f pos = ctx.resolvePlacement(mx, my);
+            ctx.guidePreview = pos;
+            ctx.renderer.setConstructionPreview(new markershape.editor.layer.ConstructionLine(
+                ctx.guideFirst.x, ctx.guideFirst.y, ctx.guideFirst.z,
+                pos.x, pos.y, pos.z));
+        }
         // Show only the constrained axes on the crosshair while dragging/placing.
         int mask = (drag.isDragging() || grabMode) ? drag.axisMask : (ctx.isInMode() ? ctx.axisMask : 0);
         ctx.renderer.setCrosshairAxisMask(mask);
@@ -518,6 +526,10 @@ public class InputManager {
 
         if (key == GLFW.GLFW_KEY_H) {
             ctx.help.toggle();
+            return;
+        }
+        if (key == GLFW.GLFW_KEY_G && !ctrl && ctx.renderer.getShapeData() != null) {
+            clicks.toggleGuideMode();
             return;
         }
 

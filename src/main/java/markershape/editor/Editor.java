@@ -104,8 +104,7 @@ public class Editor {
 
     /** Synchronizes the renderer with the active layer whenever the layer stack changes. */
     private void onLayersChanged() {
-        ctx.renderer.setShapeData(ctx.layers.activeData());
-        ctx.renderer.rebuild();
+        io.syncActiveLayer();
         ctx.selection.reset();
         ctx.exitModes();
         editorUI.setActiveMode(-1);

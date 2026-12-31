@@ -33,10 +33,10 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [x] Undo/redo compatible layers (`ShapeIO.loadShapeData` met à jour `active().data`).
 
 ## Ticket 4 — Lignes de construction (guides)
-- [ ] Entités “construction line” non affectives (pas dans export jeu), propres au layer.
-- [ ] Création/suppression par l'utilisateur; rendu style guide distinct.
-- [ ] Enregistrées avec le layer; fantômes seulement dans le layer précis.
-- [ ] Snap/alignement utilisables (parallèle/perpendiculaire).
+- [x] Entités “construction line” non affectives (pas dans export jeu), propres au layer (`ConstructionLine`, `ConstructionLineRenderer`).
+- [x] Création/suppression par l'utilisateur (`G` ou Outils > Ligne de construction / Effacer les lignes du calque), rendu guide distinct.
+- [x] Enregistrées avec le layer (`ShapeLoader.saveLayers/loadLayers`); fantômes seulement dans le layer précis (layer actif).
+- [ ] Snap/alignement utilisables (parallèle/perpendiculaire via système de touches contextuel).
 
 ## Ticket 5 — Mesures permanentes
 - [ ] Overlay coords/delta/longueur/distance toujours visible (style CAD/Canva).

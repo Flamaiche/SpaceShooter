@@ -38,12 +38,19 @@ public class ShapeIO {
             ctx.currentFilename, ctx.layers.size(), data.vertices.size(), data.edges.size(), data.faces.size());
     }
 
+    /** Synchronizes the renderer with the active layer's geometry and construction lines. */
+    public void syncActiveLayer() {
+        markershape.editor.layer.Layer active = ctx.layers.active();
+        ctx.renderer.setShapeData(active.data);
+        ctx.renderer.setConstructionLines(active.constructionLines);
+        ctx.renderer.rebuildConstructionLines();
+        ctx.renderer.rebuild();
+    }
+
     /** Switches the active layer and updates the renderer to show only that layer. */
     public void setActiveLayer(int index) {
         if (!ctx.layers.setActive(index)) return;
-        ShapeData data = ctx.layers.activeData();
-        ctx.renderer.setShapeData(data);
-        ctx.renderer.rebuild();
+        syncActiveLayer();
         ctx.selection.reset();
         ctx.exitModes();
     }
@@ -51,8 +58,7 @@ public class ShapeIO {
     /** Loads an already-parsed shape into the active layer and resets the edit state. */
     public void loadShapeData(ShapeData data) {
         ctx.layers.active().data = data;
-        ctx.renderer.setShapeData(data);
-        ctx.renderer.rebuild();
+        syncActiveLayer();
         ctx.selection.reset();
         ctx.exitModes();
         ctx.ui.setActiveMode(-1);
@@ -74,8 +80,7 @@ public class ShapeIO {
             added.constructionLines.addAll(l.constructionLines);
         }
         ctx.layers.setActive(0);
-        ctx.renderer.setShapeData(ctx.layers.activeData());
-        ctx.renderer.rebuild();
+        syncActiveLayer();
         boolean[] fv = ctx.ui.getFilterValues();
         float[] sv = ctx.ui.getSliderValues();
         applyFilters(ctx.renderer, fv, sv);

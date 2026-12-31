@@ -42,8 +42,10 @@ public class ShapeRenderer {
     private final FrontArrowRenderer frontArrowRenderer = new FrontArrowRenderer();
     public final ShadowRenderer shadow = new ShadowRenderer();
     private final GridRenderer grid = new GridRenderer();
+    private final ConstructionLineRenderer constructionLines = new ConstructionLineRenderer();
 
     private int hoveredVertexId = -1;
+    private int hoveredEdgeId = -1;
     private int selectedVertexId = -1;
     private int selectedEdgeId = -1;
     private final Set<Integer> multiVertexHighlight = new TreeSet<>();
@@ -235,7 +237,7 @@ public class ShapeRenderer {
         edgeHighlightRenderer.setHoveredVertex(id);
     }
     /** Sets the hovered edge ID for highlighting. */
-    public void setHoveredEdge(int id) { edgeHighlightRenderer.setHoveredEdge(id); }
+    public void setHoveredEdge(int id) { hoveredEdgeId = id; edgeHighlightRenderer.setHoveredEdge(id); }
     /** Sets the selected edge ID for highlighting. */
     public void setSelectedEdge(int id) {
         selectedEdgeId = id;
@@ -306,6 +308,9 @@ public class ShapeRenderer {
         if (pos != null) ghostPointRenderer.setPosition(pos.x, pos.y, pos.z);
     }
 
+    /** Sets the crosshair axis-constraint mask (0 = all). */
+    public void setCrosshairAxisMask(int mask) { crosshairRenderer.setAxisMask(mask); }
+
     /** Hides the transient placement/arrow overlays (e.g. when the menu is shown). */
     public void hideTransientOverlays() {
         ghostPointRenderer.setVisible(false);
@@ -355,7 +360,8 @@ public class ShapeRenderer {
 
         glEnable(GL_DEPTH_TEST);
 
-        if (grid.anyVisible()) grid.render(view, projection, screenW, screenH);
+        grid.render(view, projection, screenW, screenH);
+        constructionLines.render(view, projection, screenW, screenH);
 
         if (shape != null) {
             updateLod(view);
@@ -384,7 +390,7 @@ public class ShapeRenderer {
             mvp.mul(view);
             if (showEdges) {
                 for (int id : multiEdgeHighlight) {
-                    if (id == selectedEdgeId) continue;
+                    if (id == selectedEdgeId || id == hoveredEdgeId) continue;
                     Edge me = shapeData.edges.get(id);
                     if (me == null) continue;
                     Vertex mva = shapeData.vertices.get(me.a);
@@ -401,19 +407,6 @@ public class ShapeRenderer {
                 }
             }
 
-            // Hovered vertex glow in 2D overlay
-            if (showPoints && hoveredVertexId >= 0) {
-                Vertex v = shapeData.vertices.get(hoveredVertexId);
-                if (v != null) {
-                    Vector4f p = new Vector4f(v.x, v.y, v.z, 1f).mul(mvp);
-                    if (p.w > 0) {
-                        float sx = (p.x / p.w * 0.5f + 0.5f) * screenW;
-                        float sy = (1f - (p.y / p.w * 0.5f + 0.5f)) * screenH;
-                        shadow.drawPoint(sx, sy, 1f, 1f, 0.6f, 1f, pointSize);
-                    }
-                }
-            }
-
             // Multi-selected vertex glows in 2D overlay
             if (showPoints) {
                 for (int id : multiVertexHighlight) {
@@ -424,6 +417,19 @@ public class ShapeRenderer {
                     float sx = (p.x / p.w * 0.5f + 0.5f) * screenW;
                     float sy = (1f - (p.y / p.w * 0.5f + 0.5f)) * screenH;
                     shadow.drawPoint(sx, sy, 0.55f, 0.9f, 1f, 1f, pointSize);
+                }
+            }
+
+            // Hovered vertex glow in 2D overlay (drawn last so it stays visible)
+            if (showPoints && hoveredVertexId >= 0) {
+                Vertex v = shapeData.vertices.get(hoveredVertexId);
+                if (v != null) {
+                    Vector4f p = new Vector4f(v.x, v.y, v.z, 1f).mul(mvp);
+                    if (p.w > 0) {
+                        float sx = (p.x / p.w * 0.5f + 0.5f) * screenW;
+                        float sy = (1f - (p.y / p.w * 0.5f + 0.5f)) * screenH;
+                        shadow.drawPoint(sx, sy, 1f, 1f, 0.6f, 1f, pointSize);
+                    }
                 }
             }
 
@@ -515,6 +521,25 @@ public class ShapeRenderer {
     public void setGridStep(float step) { grid.setGridStep(step); }
     /** Shows/hides the grid. */
     public void setGridVisible(boolean v) { grid.setGridVisible(v); }
+    /** Shows/hides the local grid for the active axis/plane constraint. */
+    /** Sets the construction lines of the active layer to render as non-affective guides. */
+    public void setConstructionLines(java.util.List<markershape.editor.layer.ConstructionLine> lines) {
+        constructionLines.setLines(lines);
+    }
+
+    /** Sets an in-progress construction line preview, or null. */
+    public void setConstructionPreview(markershape.editor.layer.ConstructionLine preview) {
+        constructionLines.setPreview(preview);
+    }
+
+    /** Marks the construction-line geometry dirty. */
+    public void rebuildConstructionLines() {
+        constructionLines.rebuild();
+    }
+
+    public void setConstraintGrid(boolean active, int mask, Vector3f ref) {
+        grid.setConstraintGrid(active, mask, ref);
+    }
     /** Shows/hides the X axis (also forwarded to the crosshair). */
     public void setShowAxisX(boolean v) { grid.setShowAxisX(v); crosshairRenderer.setShowAxisX(v); }
     /** Shows/hides the Y axis (also forwarded to the crosshair). */
@@ -566,6 +591,7 @@ public class ShapeRenderer {
         cleanupResources();
         if (shader != null) { shader.cleanup(); shader = null; }
         grid.cleanup();
+        constructionLines.cleanup();
         shapeData = null;
     }
 }

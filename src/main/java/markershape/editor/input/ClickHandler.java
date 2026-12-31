@@ -174,6 +174,24 @@ public class ClickHandler {
     private void handleViewClick(float mx, float my) {
         if (ctx.renderer.getShapeData() == null) return;
 
+        if (ctx.creatingGuide) {
+            org.joml.Vector3f pos = ctx.resolvePlacement(mx, my);
+            if (ctx.guideFirst == null) {
+                ctx.guideFirst = pos;
+                ctx.guidePreview = pos;
+            } else if (ctx.guideFirst.distanceSquared(pos) > 1e-8f) {
+                markershape.editor.layer.Layer active = ctx.layers.active();
+                active.constructionLines.add(new markershape.editor.layer.ConstructionLine(
+                    ctx.guideFirst.x, ctx.guideFirst.y, ctx.guideFirst.z,
+                    pos.x, pos.y, pos.z));
+                ctx.renderer.setConstructionLines(active.constructionLines);
+                ctx.renderer.rebuildConstructionLines();
+                ctx.guideFirst = pos;
+                ctx.guidePreview = pos;
+            }
+            return;
+        }
+
         if (ctx.creatingFace) {
             int v = ctx.pick.findVisibleVertexAt(mx, my);
             if (v >= 0) { appendFaceVertex(v); return; }
@@ -277,6 +295,7 @@ public class ClickHandler {
         if (ctx.ui.isToolsOpen()) { ctx.ui.closeToolsPal(); return; }
         if (ctx.ui.filter.isOpen()) { ctx.ui.filter.setOpen(false); return; }
         if (ctx.ui.isOriginOpen()) { ctx.ui.closeOrigin(); return; }
+        if (ctx.creatingGuide) { ctx.exitModes(); return; }
         if (ctx.faceSelectPending) { tools.cancelFaceFromSelection(); return; }
         if (ctx.creatingVertex || ctx.creatingEdge || ctx.creatingFace) {
             // Annule le point de départ s'il n'a pas été relié
@@ -492,6 +511,12 @@ public class ClickHandler {
         return ctx.selection.selectedEdge >= 0 || !ctx.selection.multiEdges.isEmpty();
     }
 
+    /** Toggles construction-line placement mode (G shortcut). */
+    public void toggleGuideMode() {
+        if (ctx.creatingGuide) ctx.exitModes();
+        else handleTool(markershape.editor.ui.menu.ToolPalette.TOOL_GUIDE);
+    }
+
     /** Dispatches a tool palette row to the corresponding action. */
     private void handleTool(int tool) {
         if (ctx.renderer.getShapeData() == null) return;
@@ -522,6 +547,22 @@ public class ClickHandler {
             case markershape.editor.ui.menu.ToolPalette.TOOL_CLEAN ->
                 System.out.println("[MarkerShape] " + tools.cleanupShape());
             case markershape.editor.ui.menu.ToolPalette.TOOL_HELP -> ctx.help.toggle();
+            case markershape.editor.ui.menu.ToolPalette.TOOL_GUIDE -> {
+                ctx.exitModes();
+                ctx.creatingGuide = true;
+                ctx.guideFirst = null;
+                ctx.guidePreview = null;
+                ctx.renderer.setConstructionPreview(null);
+                ctx.ui.setActiveMode(-1);
+            }
+            case markershape.editor.ui.menu.ToolPalette.TOOL_CLEAR_GUIDES -> {
+                markershape.editor.layer.Layer active = ctx.layers.active();
+                active.constructionLines.clear();
+                ctx.guideFirst = null;
+                ctx.renderer.setConstructionLines(active.constructionLines);
+                ctx.renderer.setConstructionPreview(null);
+                ctx.renderer.rebuildConstructionLines();
+            }
             default -> { }
         }
     }
