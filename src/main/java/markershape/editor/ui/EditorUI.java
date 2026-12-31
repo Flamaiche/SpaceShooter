@@ -215,6 +215,12 @@ public class EditorUI extends Panel {
 
     public boolean modeStatusVisible;
     public String modeStatus = "";
+    private java.util.List<String> measureLines = java.util.List.of();
+
+    /** Sets permanent measurement lines shown in the right sidebar. */
+    public void setMeasureLines(java.util.List<String> lines) {
+        measureLines = lines;
+    }
 
     /** Renders labels and positions attached panels relative to side bars. */
     @Override
@@ -228,6 +234,12 @@ public class EditorUI extends Panel {
         if (modeStatusVisible && modeStatus != null && !modeStatus.isEmpty()) {
             res.drawText(modeStatus, width - SIDE_R + PAD, ry, 0.9f, t[0], t[1], t[2]);
             ry += 16;
+        }
+
+        for (String line : measureLines) {
+            if (ry > height - 230) break;
+            res.drawText(line, width - SIDE_R + PAD, ry, 0.82f, t[0] * 0.9f, t[1] * 0.9f, t[2] * 0.9f);
+            ry += 14;
         }
 
         if (hudHasMesh) {

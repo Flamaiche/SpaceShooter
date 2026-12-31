@@ -39,9 +39,9 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [ ] Snap/alignement utilisables (parallèle/perpendiculaire via système de touches contextuel).
 
 ## Ticket 5 — Mesures permanentes
-- [ ] Overlay coords/delta/longueur/distance toujours visible (style CAD/Canva).
-- [ ] Unité de base 1024 (multiples de 64), affichée partout.
-- [ ] Distances relatives aux références proches (sommet/arête/centre/origine/grille).
+- [x] Overlay coords/delta/longueur/distance toujours visible dans la barre droite (`Measurements`).
+- [x] Unité de base 1024 u (multiples de 64 u), affichée partout.
+- [x] Distances relatives aux références proches (sommet/milieu d'arête/origine) + relation d'axe du guide.
 
 ## Ticket 6 — Outils de modélisation
 - [ ] Sommet au centre de sélection puis placement le long d’un axe (distance).

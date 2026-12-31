@@ -215,6 +215,8 @@ private float[] bounds(markershape.shape.ShapeData data) {
             editorUI.modeStatus = "";
         }
 
+        editorUI.setMeasureLines(markershape.editor.measure.Measurements.lines(
+            ctx, input.getMouseX(), input.getMouseY()));
         editorUI.entityList.setData(ctx.renderer.getShapeData());
         editorUI.render(currentFile);
 

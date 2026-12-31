@@ -100,6 +100,11 @@ public class InputManager {
     /** Returns the floating drag-axis panel widget. */
     public DragAxisPanel getDragPanel() { return dragPanel; }
 
+    /** Returns the last known cursor position in screen coordinates. */
+    public float getMouseX() { return lastMouseX; }
+    /** Returns the last known cursor position in screen coordinates. */
+    public float getMouseY() { return lastMouseY; }
+
     /** Tracks pressed/released modifier keys in the internal key set. */
     public void setKeyState(int key, int action) {
         boolean press = action == GLFW.GLFW_PRESS;
