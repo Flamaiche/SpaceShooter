@@ -11,19 +11,22 @@ import java.util.function.Consumer;
 /** Floating popup for dupli-translation and primitive parameters, anchored beside the left side bar. */
 public final class ToolParamsPanel extends Panel {
     public static final float W = 264f;
-    public static final float H = 292f;
+    public static final float H = 346f;
 
     private ToolSettings settings;
     private final Runnable onDupli, onMove, onClose;
     private Runnable onPrefabs;
     private final Consumer<String> onPrimitive;
+    private final java.util.function.BiConsumer<Integer, Boolean> onMirror;
+    private boolean mirrorWeld = true;
     private boolean open;
     private float x0, y0;
 
     /** Creates the panel bound to shared tool settings and action callbacks. */
     public ToolParamsPanel(UIResources res, ToolSettings settings,
                            Runnable onDupli, Runnable onMove, Consumer<String> onPrimitive,
-                           Runnable onPrefabs, Runnable onClose) {
+                           Runnable onPrefabs, Runnable onClose,
+                           java.util.function.BiConsumer<Integer, Boolean> onMirror) {
         super(res);
         this.settings = settings;
         this.onDupli = onDupli;
@@ -31,6 +34,7 @@ public final class ToolParamsPanel extends Panel {
         this.onPrimitive = onPrimitive;
         this.onPrefabs = onPrefabs;
         this.onClose = onClose;
+        this.onMirror = onMirror;
         visible = false;
     }
 
@@ -101,6 +105,15 @@ public final class ToolParamsPanel extends Panel {
             if (onMove != null) onMove.run();
             return true;
         }
+        if (ly >= 294 && ly < 314) {
+            if (hit(lx, 174, 250)) { mirrorWeld = !mirrorWeld; return true; }
+        }
+        if (ly >= 318 && ly < 340) {
+            if (hit(lx, 8, 48)) { fireMirror(0); return true; }
+            if (hit(lx, 52, 92)) { fireMirror(1); return true; }
+            if (hit(lx, 96, 136)) { fireMirror(2); return true; }
+            if (hit(lx, 140, 250)) { fireMirror(-1); return true; }
+        }
         return true;
     }
 
@@ -108,6 +121,10 @@ public final class ToolParamsPanel extends Panel {
 
     private void firePrimitive(String kind) {
         if (onPrimitive != null) onPrimitive.accept(kind);
+    }
+
+    private void fireMirror(int axis) {
+        if (onMirror != null) onMirror.accept(axis, mirrorWeld);
     }
 
     @Override
@@ -123,6 +140,7 @@ public final class ToolParamsPanel extends Panel {
         res.drawQuad(x + 4, y + 102, W - 8, 22, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
         res.drawQuad(x + 4, y + 200, W - 8, 24, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
         res.drawQuad(x + 4, y + 268, W - 8, 22, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
+        res.drawQuad(x + 4, y + 318, W - 8, 22, c[0] + 0.1f, c[1] + 0.1f, c[2] + 0.1f, a);
     }
 
     @Override
@@ -168,5 +186,11 @@ public final class ToolParamsPanel extends Panel {
                 active ? 0.4f : r, active ? 0.9f : g, active ? 1f : b);
         }
         res.drawText("Déplacer d'un pas (Dir + Pas)", x0 + 14, y0 + 272, 1.0f, r, g, b);
+        res.drawText("Symétrie / Miroir", x0 + 8, y0 + 298, 0.95f, r, g, b);
+        res.drawText((mirrorWeld ? "[x]" : "[ ]") + " Souder", x0 + 174, y0 + 298, 0.9f, r, g, b);
+        res.drawText("[X]", x0 + 12, y0 + 322, 1.0f, r, g, b);
+        res.drawText("[Y]", x0 + 56, y0 + 322, 1.0f, r, g, b);
+        res.drawText("[Z]", x0 + 100, y0 + 322, 1.0f, r, g, b);
+        res.drawText("[Centre]", x0 + 144, y0 + 322, 1.0f, r, g, b);
     }
 }

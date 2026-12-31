@@ -802,4 +802,91 @@ public class ShapeTools {
         }
         return dup;
     }
+
+    /**
+     * Mirrors the current vertex/edge selection (or the whole active layer when
+     * nothing is selected) across an axis plane or the shape's bounding-box centre.
+     * @param axis 0=X, 1=Y, 2=Z, -1=centre of all three axes.
+     * @param weld reuse an existing vertex when the mirrored position coincides.
+     */
+    public void mirror(int axis, boolean weld) {
+        ShapeData d = ctx.renderer.getShapeData();
+        if (d == null || d.vertices.isEmpty()) return;
+        TreeSet<Integer> vIds = new TreeSet<>(activeVertices());
+        TreeSet<Integer> eIds = new TreeSet<>(ctx.selection.multiEdges);
+        if (vIds.isEmpty() && eIds.isEmpty()) {
+            vIds.addAll(d.vertices.keySet());
+            eIds.addAll(d.edges.keySet());
+        } else {
+            for (int eid : eIds) {
+                Edge e = d.edges.get(eid);
+                if (e == null) continue;
+                vIds.add(e.a); vIds.add(e.b);
+            }
+        }
+        if (vIds.isEmpty()) return;
+        ctx.undoredo.snapshot(ctx.layers);
+
+        float cx = 0f, cy = 0f, cz = 0f;
+        if (axis < 0) {
+            float minX = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY;
+            float minY = Float.POSITIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+            float minZ = Float.POSITIVE_INFINITY, maxZ = Float.NEGATIVE_INFINITY;
+            for (Vertex v : d.vertices.values()) {
+                minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+                minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+                minZ = Math.min(minZ, v.z); maxZ = Math.max(maxZ, v.z);
+            }
+            cx = (minX + maxX) * 0.5f;
+            cy = (minY + maxY) * 0.5f;
+            cz = (minZ + maxZ) * 0.5f;
+        }
+
+        HashMap<Integer, Integer> remap = new HashMap<>();
+        for (int id : vIds) {
+            Vertex v = d.vertices.get(id);
+            if (v == null) continue;
+            float mx = (axis < 0 || axis == 0) ? 2f * cx - v.x : v.x;
+            float my = (axis < 0 || axis == 1) ? 2f * cy - v.y : v.y;
+            float mz = (axis < 0 || axis == 2) ? 2f * cz - v.z : v.z;
+            int target = -1;
+            if (weld) {
+                for (Vertex other : d.vertices.values()) {
+                    float dx = other.x - mx, dy = other.y - my, dz = other.z - mz;
+                    if (dx * dx + dy * dy + dz * dz < 1e-6f) { target = other.id; break; }
+                }
+            }
+            if (target < 0) {
+                Vertex nv = new Vertex(nextVertexId(d), mx, my, mz, v.r, v.g, v.b);
+                d.addVertex(nv);
+                target = nv.id;
+            }
+            remap.put(id, target);
+        }
+        for (int eid : eIds) {
+            Edge e = d.edges.get(eid);
+            if (e == null) continue;
+            Integer a = remap.get(e.a), b = remap.get(e.b);
+            if (a == null || b == null || a.equals(b) || hasEdge(d, a, b)) continue;
+            Edge ne = new Edge(nextEdgeId(d), a, b, e.mode, e.thickness, e.r, e.g, e.b);
+            d.addEdge(ne);
+        }
+        for (Face f : new ArrayList<>(d.faces)) {
+            Integer a = remap.get(f.a), b = remap.get(f.b), c = remap.get(f.c);
+            if (a == null || b == null || c == null) continue;
+            Face nf = new Face(a, b, c, f.r, f.g, f.b);
+            if (!d.faces.contains(nf)) d.faces.add(nf);
+        }
+        ctx.selection.reset();
+        ctx.exitModes();
+        ctx.renderer.rebuild();
+    }
+
+    private boolean hasEdge(ShapeData d, int a, int b) {
+        for (Edge e : d.edges.values()) {
+            if ((e.a == a && e.b == b) || (e.a == b && e.b == a)) return true;
+        }
+        return false;
+    }
+
 }

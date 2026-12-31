@@ -187,6 +187,12 @@ public class Editor {
         }
     }
 
+    /** Mirrors the current selection (or whole active layer) across an axis or centre. */
+    private void applyMirror(int axis, boolean weld) {
+        tools.mirror(axis, weld);
+        onLayersChanged();
+    }
+
     /** Applies the current UI filter and slider values to the rendered shape. */
     private void applyFilterSettings() {
         boolean[] fv = editorUI.getFilterValues();

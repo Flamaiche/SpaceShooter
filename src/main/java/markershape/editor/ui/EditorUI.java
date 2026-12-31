@@ -88,7 +88,8 @@ public class EditorUI extends Panel {
             () -> { if (onMoveAction != null) onMoveAction.run(); },
             kind -> { if (onPrimitiveAction != null) onPrimitiveAction.accept(kind); },
             () -> { },
-            () -> { });
+            () -> { },
+            (axis, weld) -> { if (onMirrorAction != null) onMirrorAction.accept(axis, weld); });
 
         saveBtn = new Button(res, "Sauvegarder", 0, 0, BTN_W, BTN_H, onSave);
         saveBtn.textScale = 1.1f;
@@ -294,6 +295,8 @@ public class EditorUI extends Panel {
         prefabs.setBtnPos(outilsBtn.x, outilsBtn.y);
         color.setPosition(width - SIDE_R + PAD, height - color.panelHeight() - 70);
     }
+
+    private java.util.function.BiConsumer<Integer, Boolean> onMirrorAction;
 
     /** Sets the callbacks invoked by the tool-parameters and prefab popups. */
     public void setToolCallbacks(Runnable onDupli, Runnable onMove,
