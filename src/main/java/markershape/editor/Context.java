@@ -54,6 +54,7 @@ public class Context {
     public int axisMask = 0;
 
     public boolean blueprintActive;
+    public Runnable onBackgroundChange;
     public Runnable onBlueprintToggle;
     public Runnable onBlueprintUpdate;
     public Runnable onBlueprintStamp;

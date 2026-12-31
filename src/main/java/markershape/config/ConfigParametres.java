@@ -149,6 +149,9 @@ public class ConfigParametres {
         cp.valeurs.addProperty("subStep", 64f);
         cp.valeurs.addProperty("floorVisible", true);
         cp.valeurs.addProperty("floorAlpha", 0.12f);
+        cp.valeurs.addProperty("editorBgR", 0.10f);
+        cp.valeurs.addProperty("editorBgG", 0.10f);
+        cp.valeurs.addProperty("editorBgB", 0.12f);
         cp.categories = defaultCategories();
         return cp;
     }

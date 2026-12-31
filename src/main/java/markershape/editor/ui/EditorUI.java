@@ -91,7 +91,8 @@ public class EditorUI extends Panel {
             kind -> { if (onPrimitiveAction != null) onPrimitiveAction.accept(kind); },
             () -> { },
             () -> { },
-            (axis, weld) -> { if (onMirrorAction != null) onMirrorAction.accept(axis, weld); });
+            (axis, weld) -> { if (onMirrorAction != null) onMirrorAction.accept(axis, weld); },
+            () -> { if (onBackgroundChange != null) onBackgroundChange.run(); });
 
         saveBtn = new Button(res, "Sauvegarder", 0, 0, BTN_W, BTN_H, onSave);
         saveBtn.textScale = 1.1f;
@@ -307,6 +308,10 @@ public class EditorUI extends Panel {
     }
 
     private java.util.function.BiConsumer<Integer, Boolean> onMirrorAction;
+    private Runnable onBackgroundChange;
+
+    /** Sets the callback invoked when the editor background colour changes. */
+    public void setBackgroundChangeCallback(Runnable cb) { onBackgroundChange = cb; }
 
     /** Sets the callback invoked to export the flattened game shape. */
     public void setExportCallback(Runnable cb) { exportGameBtn.action = cb; }

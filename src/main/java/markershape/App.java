@@ -150,6 +150,7 @@ public class App {
 
         editor = new Editor(window, width, height, uiResources);
         editor.camera.setSize(width, height);
+        editor.ctx.onBackgroundChange = this::applyConfig;
         editor.ctx.onGoToMenu = () -> { editor.goToMenu(); inMenu = true; if (parametresUI != null) parametresUI.visible = false; };
 
         parametresUI = new ParametresUI(uiResources, () -> parametresUI.visible = false);
@@ -169,9 +170,9 @@ public class App {
     private void applyConfig() {
         ConfigParametres cfg = ConfigParametres.get();
 
-        bgR = 0.10f;
-        bgG = 0.10f;
-        bgB = 0.12f;
+        bgR = cfg.getFloat("editorBgR");
+        bgG = cfg.getFloat("editorBgG");
+        bgB = cfg.getFloat("editorBgB");
 
         if (editor != null) {
             editor.renderer.setPointSize(cfg.getFloat("pointSize"));
