@@ -88,6 +88,7 @@ public class Editor {
         ctx.help = new markershape.editor.ui.overlay.HelpOverlay(uiResources);
         input = new InputManager(ctx, hover, vertex, edge, del, io, tools, camera, uiResources);
         editorUI.toolParams.bindSettings(ctx.toolSettings);
+        editorUI.setPrefabSaveCallback(this::saveSelectionPrefab);
         editorUI.setToolCallbacks(this::applyDupli, this::applyMove, this::applyPrimitive, this::applyPrefab);
 
         vertexOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(ctx.layers));
@@ -185,6 +186,64 @@ public class Editor {
             ctx.layers.translate(idx, dx, dy, dz);
             onLayersChanged();
         }
+    }
+
+    /** Saves the selected geometry (or whole active layer) as a <=32-vertex prefab. */
+    private void saveSelectionPrefab() {
+        markershape.shape.ShapeData src = ctx.renderer.getShapeData();
+        if (src == null || src.vertices.isEmpty()) return;
+        java.util.Set<Integer> vIds = new java.util.TreeSet<>(ctx.selection.multiVertices);
+        java.util.Set<Integer> eIds = new java.util.TreeSet<>(ctx.selection.multiEdges);
+        if (vIds.isEmpty() && eIds.isEmpty()) {
+            vIds.addAll(src.vertices.keySet());
+            eIds.addAll(src.edges.keySet());
+        } else {
+            for (int eid : eIds) {
+                markershape.shape.Edge e = src.edges.get(eid);
+                if (e != null) { vIds.add(e.a); vIds.add(e.b); }
+            }
+        }
+        if (vIds.size() > markershape.editor.action.PrimitiveFactory.MAX_VERTICES) {
+            System.out.println("[MarkerShape] Prefab save refused: >32 vertices");
+            return;
+        }
+        markershape.shape.ShapeData out = new markershape.shape.ShapeData();
+        out.shader = src.shader;
+        java.util.HashMap<Integer, Integer> map = new java.util.HashMap<>();
+        int vid = 1;
+        for (int id : vIds) {
+            markershape.shape.Vertex v = src.vertices.get(id);
+            if (v == null) continue;
+            markershape.shape.Vertex nv = v.copy();
+            nv.id = vid;
+            out.addVertex(nv);
+            map.put(id, vid++);
+        }
+        int eid = 1;
+        for (int id : eIds) {
+            markershape.shape.Edge e = src.edges.get(id);
+            if (e == null) continue;
+            Integer a = map.get(e.a), b = map.get(e.b);
+            if (a == null || b == null) continue;
+            markershape.shape.Edge ne = e.copy();
+            ne.id = eid++; ne.a = a; ne.b = b;
+            out.addEdge(ne);
+        }
+        for (markershape.shape.Face f : src.faces) {
+            Integer a = map.get(f.a), b = map.get(f.b), c = map.get(f.c);
+            if (a == null || b == null || c == null) continue;
+            markershape.shape.Face nf = f.copy();
+            nf.a = a; nf.b = b; nf.c = c;
+            out.faces.add(nf);
+        }
+        String[] existing = markershape.editor.action.PrefabLoader.listPrefabs();
+        String name = "prefab_" + (existing.length + 1) + ".json";
+        while (java.util.Arrays.asList(existing).contains(name)) {
+            name = "prefab_" + (Integer.parseInt(name.replace("prefab_", "").replace(".json", "")) + 1) + ".json";
+        }
+        boolean ok = markershape.editor.action.PrefabLoader.save(name, out);
+        System.out.println("[MarkerShape] Prefab save " + name + ": " + (ok ? "OK" : "FAILED"));
+        editorUI.prefabs.refresh();
     }
 
     /** Mirrors the current selection (or whole active layer) across an axis or centre. */

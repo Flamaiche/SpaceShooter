@@ -6,6 +6,7 @@ import markershape.shape.*;
 
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 
 /** Lists and loads editor prefabs (.json, max 32 vertices) from data/markershape/prefabs/. */
 public final class PrefabLoader {
@@ -85,6 +86,62 @@ public final class PrefabLoader {
         } catch (Exception ex) {
             System.err.println("[PrefabLoader] error: " + ex.getMessage());
             return null;
+        }
+    }
+
+    /** Saves a prefab (<=32 vertices) under data/markershape/prefabs/. @return true on success. */
+    public static boolean save(String filename, ShapeData data) {
+        if (data == null || data.vertices.size() > PrimitiveFactory.MAX_VERTICES || data.vertices.isEmpty()) return false;
+        String name = filename == null ? "prefab.json" : filename.trim().replaceAll("[^A-Za-z0-9_.-]", "_");
+        if (!name.endsWith(".json")) name += ".json";
+        if (name.equals(".json") || name.contains("..")) return false;
+        File dir = new File(PREFABS_DIR);
+        if (!dir.exists() && !dir.mkdirs()) return false;
+        JsonObject root = new JsonObject();
+        root.addProperty("name", name.replace(".json", ""));
+        root.addProperty("shader", data.shader != null ? data.shader : "default");
+        JsonArray verts = new JsonArray();
+        for (Vertex v : data.vertices.values()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("id", v.id);
+            o.addProperty("x", v.x); o.addProperty("y", v.y); o.addProperty("z", v.z);
+            JsonArray c = new JsonArray();
+            c.add(v.r); c.add(v.g); c.add(v.b);
+            o.add("color", c);
+            verts.add(o);
+        }
+        root.add("vertices", verts);
+        JsonArray edges = new JsonArray();
+        for (Edge e : data.edges.values()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("id", e.id);
+            o.addProperty("a", e.a); o.addProperty("b", e.b);
+            o.addProperty("mode", e.mode != null ? e.mode : "stun");
+            o.addProperty("thickness", e.thickness);
+            JsonArray c = new JsonArray();
+            c.add(e.r); c.add(e.g); c.add(e.bl);
+            o.add("color", c);
+            edges.add(o);
+        }
+        root.add("edges", edges);
+        JsonArray faces = new JsonArray();
+        for (Face f : data.faces) {
+            JsonObject o = new JsonObject();
+            JsonArray idx = new JsonArray();
+            idx.add(f.a); idx.add(f.b); idx.add(f.c);
+            o.add("indices", idx);
+            JsonArray c = new JsonArray();
+            c.add(f.r); c.add(f.g); c.add(f.bl);
+            o.add("color", c);
+            faces.add(o);
+        }
+        root.add("faces", faces);
+        try (FileWriter w = new FileWriter(new File(PREFABS_DIR + name))) {
+            new GsonBuilder().setPrettyPrinting().create().toJson(root, w);
+            return true;
+        } catch (Exception ex) {
+            System.err.println("[PrefabLoader] save error: " + ex.getMessage());
+            return false;
         }
     }
 }

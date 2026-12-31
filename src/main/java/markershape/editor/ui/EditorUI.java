@@ -82,7 +82,7 @@ public class EditorUI extends Panel {
         layerPanel = new LayerPanel(res);
         prefabs = new PrefabPanel(res,
             name -> { if (onPrefabAction != null) onPrefabAction.accept(name); },
-            () -> { });
+            () -> { }, null);
         toolParams = new ToolParamsPanel(res, null,
             () -> { if (onDupliAction != null) onDupliAction.run(); },
             () -> { if (onMoveAction != null) onMoveAction.run(); },
@@ -297,6 +297,9 @@ public class EditorUI extends Panel {
     }
 
     private java.util.function.BiConsumer<Integer, Boolean> onMirrorAction;
+
+    /** Sets the callback invoked to save the current selection as a prefab. */
+    public void setPrefabSaveCallback(Runnable onSave) { prefabs.setOnSave(onSave); }
 
     /** Sets the callbacks invoked by the tool-parameters and prefab popups. */
     public void setToolCallbacks(Runnable onDupli, Runnable onMove,
