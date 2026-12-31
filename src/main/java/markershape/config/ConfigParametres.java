@@ -42,6 +42,7 @@ public class ConfigParametres {
                 valeurs.add(key, defaults.get(key));
             }
         }
+        categories = defaultCategories();
     }
 
     /** Recharge la configuration depuis le disque en réinitialisant l'instance. */

@@ -151,7 +151,8 @@ public class ParametresUI extends Panel {
         if (cat.params == null) return;
 
         float[] c = res.menuColor();
-        float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
+        float[] tc = res.textColor();
+        float tR = tc[0], tG = tc[1], tB = tc[2];
 
         res.drawText(cat.label,
             menuCenterX() - res.getTextExtent(cat.label, 2.4f)[0] / 2f, 50, 2.4f, tR, tG, tB);
@@ -235,8 +236,8 @@ public class ParametresUI extends Panel {
     /** Draws the float rows for the given param indices, returning the next Y. */
     private float renderFloatGroup(float curY, List<ConfigParametres.Param> params,
                                    int[] indices, boolean showEditField) {
-        ConfigParametres cfg = ConfigParametres.get();
-        float tR = cfg.getFloat("textR") / 255f, tG = cfg.getFloat("textG") / 255f, tB = cfg.getFloat("textB") / 255f;
+        float[] tc = res.textColor();
+        float tR = tc[0], tG = tc[1], tB = tc[2];
         for (int idx : indices) {
             ConfigParametres.Param p = params.get(idx);
             drawFloatRow(curY, p, tR, tG, tB);
