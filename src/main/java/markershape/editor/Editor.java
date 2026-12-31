@@ -149,6 +149,28 @@ public class Editor {
         cfg.setFloat("unitStep", sv[3]);
     }
 
+    /** Builds the compact bottom status line from the current editor state. */
+    private String buildStatusLine(boolean inDraw) {
+        String mode = ctx.creatingGuide ? "Guides"
+            : ctx.creatingFace ? "Face"
+            : ctx.creatingEdge ? "Relier"
+            : ctx.creatingVertex ? "Dessiner" : "Sélection";
+        markershape.editor.layer.Layer active = ctx.layers.active();
+        String layer = active.name + " [" + (ctx.layers.activeIndex() + 1) + "/" + ctx.layers.size() + "]";
+        int m = ctx.axisMask & 7;
+        String constraint = (m == 0 || m == 7) ? "Libre"
+            : (m == 1 ? "Axe X" : m == 2 ? "Axe Y" : m == 4 ? "Axe Z"
+            : m == 3 ? "Plan XY" : m == 5 ? "Plan XZ" : "Plan YZ");
+        String snap = editorUI.filter.isMagnetEnabled() ? "Aimant ON" : "Aimant OFF";
+        String sel = ctx.selection.multiVertices.size() + " S / " + ctx.selection.multiEdges.size() + " A";
+        String unit = "base " + (long) markershape.editor.measure.Measurements.baseUnit()
+            + " spd | pas " + (long) markershape.editor.measure.Measurements.stepUnits() + " spd";
+        org.joml.Vector3f c = cursorWorld();
+        String cursor = markershape.editor.measure.Measurements.fmt(c.x, c.y, c.z) + " spd";
+        return mode + "  |  " + layer + "  |  " + constraint + "  |  " + snap
+            + "  |  " + sel + "  |  " + unit + "  |  " + cursor;
+    }
+
     /** Updates the window size in the editor, picker, renderer, and UI. */
     public void setSize(int w, int h) {
         width = w;
@@ -245,6 +267,7 @@ private float[] bounds(markershape.shape.ShapeData data) {
             editorUI.modeStatus = "";
         }
 
+        editorUI.setStatusLine(buildStatusLine(inDraw));
         editorUI.setMeasureLines(markershape.editor.measure.Measurements.lines(
             ctx, input.getMouseX(), input.getMouseY()));
         editorUI.entityList.setData(ctx.renderer.getShapeData());

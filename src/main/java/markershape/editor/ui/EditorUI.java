@@ -237,11 +237,17 @@ public class EditorUI extends Panel {
         float a = BlurBackground.panelAlpha();
         res.drawQuad(0, 0, SIDE_L, height, c[0], c[1], c[2], a);
         res.drawQuad(width - SIDE_R, 0, SIDE_R, height, c[0], c[1], c[2], a);
+        res.drawQuad(SIDE_L, height - 20, width - SIDE_L - SIDE_R, 20,
+            c[0] * 0.78f, c[1] * 0.78f, c[2] * 0.78f, a);
     }
 
     public boolean modeStatusVisible;
     public String modeStatus = "";
     private java.util.List<String> measureLines = java.util.List.of();
+    private String statusLine = "";
+
+    /** Sets the compact bottom status line. */
+    public void setStatusLine(String line) { statusLine = line == null ? "" : line; }
 
     /** Sets permanent measurement lines shown in the right sidebar. */
     public void setMeasureLines(java.util.List<String> lines) {
@@ -272,6 +278,11 @@ public class EditorUI extends Panel {
             String s = String.format("LOD %d  %d/%d", hudLodLevel, hudRenderedFaces, hudTotalFaces);
             res.drawText(s, width - SIDE_R + PAD, height - 48, 0.9f, t[0], t[1], t[2]);
             res.drawText(String.format("d=%.1f", hudLodDistance), width - SIDE_R + PAD, height - 32, 0.9f, t[0], t[1], t[2]);
+        }
+
+        if (!statusLine.isEmpty()) {
+            res.drawText(statusLine, SIDE_L + PAD, height - 15, 0.9f,
+                t[0] * 0.9f, t[1] * 0.9f, t[2] * 0.9f);
         }
 
         newMenu.setBtnPos(newBtn.x, newBtn.y);
