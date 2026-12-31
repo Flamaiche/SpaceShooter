@@ -51,6 +51,9 @@ public class InputManager {
     private int navMode = NAV_NONE;
 
     private boolean marqueeActive;
+    private boolean voidDragActive;
+    private boolean voidDragMoved;
+    private org.joml.Vector3f voidDragAnchor;
     private float marqueeEndX, marqueeEndY;
     private int lastHoverAxis = -1;
 
@@ -325,15 +328,22 @@ public class InputManager {
                         pressY = my;
                     }
                 } else {
-                    marqueeActive = true;
                     pressX = mx;
                     pressY = my;
                     marqueeEndX = mx;
                     marqueeEndY = my;
-                    ctx.renderer.setMarquee(true, mx, my, mx, my);
+                    if (ctx.creatingVertex && !ctx.ui.isOverUI(mx, my)
+                        && !ctx.selection.isOverOverlay(mx, my)) {
+                        voidDragActive = true;
+                        voidDragMoved = false;
+                        voidDragAnchor = ctx.resolvePlacement(mx, my);
+                    } else {
+                        marqueeActive = true;
+                        ctx.renderer.setMarquee(true, mx, my, mx, my);
+                    }
                 }
             }
-            clicks.mouseClicked(mx, my);
+            if (!voidDragActive) clicks.mouseClicked(mx, my);
         } else {
             endDrag();
         }
@@ -380,6 +390,19 @@ public class InputManager {
         if (drag.isDragging()) {
             drag.update(mx, my);
             updateDragAxisPanel(mx, my);
+            return;
+        }
+        if (voidDragActive) {
+            float ddx = mx - pressX, ddy = my - pressY;
+            if (ddx * ddx + ddy * ddy >= DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) {
+                voidDragMoved = true;
+                org.joml.Vector3f cur = ctx.resolvePlacement(mx, my);
+                if (voidDragAnchor != null) {
+                    ctx.renderer.setConstructionPreview(new markershape.editor.layer.ConstructionLine(
+                        voidDragAnchor.x, voidDragAnchor.y, voidDragAnchor.z,
+                        cur.x, cur.y, cur.z));
+                }
+            }
             return;
         }
         if (marqueeActive) {
@@ -474,6 +497,18 @@ public class InputManager {
         dragPanel.update(0, 0, false);
         if (drag.isDragging()) { drag.end(); return; }
         if (rubberActive) { endRubber(); return; }
+        if (voidDragActive) {
+            voidDragActive = false;
+            ctx.renderer.setConstructionPreview(null);
+            if (voidDragMoved) {
+                vertex.createAt(ctx.resolvePlacement(lastMouseX, lastMouseY));
+            } else {
+                clicks.mouseClicked(lastMouseX, lastMouseY);
+            }
+            voidDragMoved = false;
+            voidDragAnchor = null;
+            return;
+        }
         if (marqueeActive) { endMarquee(); return; }
     }
 
