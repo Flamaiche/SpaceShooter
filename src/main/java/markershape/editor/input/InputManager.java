@@ -30,6 +30,7 @@ public class InputManager {
     private final HoverManager hover;
     private final ClickHandler clicks;
     private final DragAction drag;
+    private final VertexAction vertex;
     private final EdgeAction edge;
     private final ShapeTools tools;
     private final EditorCamera camera;
@@ -40,6 +41,7 @@ public class InputManager {
     private boolean rightDown, middleDown, shiftDown;
     private boolean grabMode;
     private float lastMouseX, lastMouseY;
+    private org.joml.Vector3f autoPlaceLast;
     private float rightPressX, rightPressY;
 
     private int pendingDragVertex = -1;
@@ -77,6 +79,7 @@ public class InputManager {
         this.hover = hover;
         this.camera = camera;
         this.tools = tools;
+        this.vertex = vertex;
         this.edge = edge;
         this.drag = new DragAction(ctx);
         this.clicks = new ClickHandler(ctx, hover, vertex, edge, del, io, tools);
@@ -186,13 +189,34 @@ public class InputManager {
 
         hover.update(mx, my);
         if (ctx.creatingGuide && ctx.guideFirst != null
-            && !ctx.ui.isOverUI(mx, my) && !ctx.selection.isOverOverlay(mx, my)) {
+            && !ctx.ui.isOverUI(mx, my) && !ctx.selection.isOverOverlay(mx, my)
+            && !ctx.ui.toolParams.isOpen() && !ctx.ui.prefabs.isOpen()) {
             org.joml.Vector3f pos = ctx.resolvePlacement(mx, my);
             ctx.guidePreview = pos;
             ctx.renderer.setConstructionPreview(new markershape.editor.layer.ConstructionLine(
                 ctx.guideFirst.x, ctx.guideFirst.y, ctx.guideFirst.z,
                 pos.x, pos.y, pos.z));
         }
+        if (ctx.creatingVertex && keyBinds.isPlacementContinu() && mouseLeftDown
+            && !drag.isDragging() && !grabMode
+            && !ctx.ui.isOverUI(mx, my) && !ctx.selection.isOverOverlay(mx, my)
+            && !ctx.ui.toolParams.isOpen() && !ctx.ui.prefabs.isOpen()) {
+            org.joml.Vector3f pos = ctx.resolvePlacement(mx, my);
+            float step = ctx.toolSettings.stepWorld();
+            if (autoPlaceLast == null) autoPlaceLast = pos;
+            else if (autoPlaceLast.distance(pos) >= step) {
+                int prev = ctx.selection.selectedVertex;
+                vertex.createAt(pos);
+                int now = ctx.selection.selectedVertex;
+                if (prev >= 0 && now >= 0 && prev != now && ctx.chainLocked) edge.create(prev, now);
+                ctx.edgeFirstVertex = now;
+                ctx.chainStep = 2;
+                autoPlaceLast = pos;
+            }
+        } else {
+            autoPlaceLast = null;
+        }
+
         // Show only the constrained axes on the crosshair while dragging/placing.
         int mask = (drag.isDragging() || grabMode) ? drag.axisMask : (ctx.isInMode() ? ctx.axisMask : 0);
         ctx.renderer.setCrosshairAxisMask(mask);

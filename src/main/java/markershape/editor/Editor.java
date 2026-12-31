@@ -31,6 +31,7 @@ public class Editor {
     public final DeleteAction del;
     public final ShapeIO io;
     public final ShapeTools tools;
+    public final PrimitiveFactory primitives;
     public final HoverManager hover;
     public final InputManager input;
 
@@ -81,9 +82,12 @@ public class Editor {
         vertex = new VertexAction(ctx);
         del = new DeleteAction(ctx, faceUtils);
         tools = new ShapeTools(ctx, faceUtils);
+        primitives = new PrimitiveFactory(ctx);
         hover = new HoverManager(ctx);
         ctx.help = new markershape.editor.ui.overlay.HelpOverlay(uiResources);
         input = new InputManager(ctx, hover, vertex, edge, del, io, tools, camera, uiResources);
+        editorUI.toolParams.bindSettings(ctx.toolSettings);
+        editorUI.setToolCallbacks(this::applyDupli, this::applyPrimitive, this::applyPrefab);
 
         vertexOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(renderer.getShapeData()));
         edgeOverlay.setPreEditCallback(() -> ctx.undoredo.snapshot(renderer.getShapeData()));
@@ -100,6 +104,24 @@ public class Editor {
         vertexOverlay.setDeleteCallback(() -> del.deleteVertexFromOverlay());
         edgeOverlay.setEditCallback(() -> renderer.rebuild());
         edgeOverlay.setDeleteCallback(() -> del.deleteEdgeFromOverlay());
+    }
+
+    private org.joml.Vector3f cursorWorld() {
+        return ctx.resolvePlacement(input.getMouseX(), input.getMouseY());
+    }
+
+    private void applyDupli() {
+        java.util.List<Integer> verts = new java.util.ArrayList<>(tools.activeVertices());
+        float[] d = ctx.toolSettings.dupliDelta();
+        tools.dupliTranslate(verts, d[0], d[1], d[2], ctx.toolSettings.dupliCount);
+    }
+
+    private void applyPrimitive(String kind) {
+        primitives.create(kind, cursorWorld(), ctx.toolSettings.primitiveSizeWorld());
+    }
+
+    private void applyPrefab(String name) {
+        primitives.importPrefab(PrefabLoader.load(name), cursorWorld());
     }
 
     /** Synchronizes the renderer with the active layer whenever the layer stack changes. */

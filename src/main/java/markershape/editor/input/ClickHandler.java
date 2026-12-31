@@ -111,6 +111,9 @@ public class ClickHandler {
 
     /** Routes clicks on the top bar UI: save, quit, new, filter, origin, tools, and entity list. */
     private void handleUIClick(float mx, float my) {
+        if (ctx.ui.prefabs.contains(mx, my)) { ctx.ui.prefabs.click(mx, my); return; }
+        if (ctx.ui.toolParams.contains(mx, my)) { ctx.ui.toolParams.click(mx, my); return; }
+        if (ctx.ui.layerPanel.contains(mx, my)) { ctx.ui.layerPanel.click(mx, my); return; }
         if (ctx.ui.isSaveClicked(mx, my)) { io.save(); return; }
         if (ctx.ui.isQuitClicked(mx, my)) {
             ctx.ui.showConfirmSave();
@@ -144,8 +147,6 @@ public class ClickHandler {
         int toolResult = ctx.ui.clickTools(mx, my);
         if (toolResult == -2) return;
         if (toolResult >= 0) { handleTool(toolResult); return; }
-
-        if (ctx.ui.layerPanel.click(mx, my)) return;
 
         int elResult = ctx.ui.clickEntityList(mx, my);
         if (elResult == -2) return;
@@ -295,6 +296,7 @@ public class ClickHandler {
         if (ctx.ui.isToolsOpen()) { ctx.ui.closeToolsPal(); return; }
         if (ctx.ui.filter.isOpen()) { ctx.ui.filter.setOpen(false); return; }
         if (ctx.ui.isOriginOpen()) { ctx.ui.closeOrigin(); return; }
+        if (ctx.ui.toolParams.isOpen() || ctx.ui.prefabs.isOpen()) { ctx.ui.closeToolPopups(); return; }
         if (ctx.creatingGuide) { ctx.exitModes(); return; }
         if (ctx.faceSelectPending) { tools.cancelFaceFromSelection(); return; }
         if (ctx.creatingVertex || ctx.creatingEdge || ctx.creatingFace) {
@@ -554,6 +556,14 @@ public class ClickHandler {
                 ctx.guidePreview = null;
                 ctx.renderer.setConstructionPreview(null);
                 ctx.ui.setActiveMode(-1);
+            }
+            case markershape.editor.ui.menu.ToolPalette.TOOL_CENTER_AXIS -> tools.createCenterVertexOnAxis();
+            case markershape.editor.ui.menu.ToolPalette.TOOL_PARAMS -> {
+                boolean wasOpen = ctx.ui.toolParams.isOpen() || ctx.ui.prefabs.isOpen();
+                ctx.ui.newMenu.close(); ctx.ui.closeToolsPal();
+                ctx.ui.filter.setOpen(false); ctx.ui.closeOrigin();
+                ctx.ui.prefabs.close();
+                ctx.ui.toolParams.setOpen(!wasOpen);
             }
             case markershape.editor.ui.menu.ToolPalette.TOOL_CLEAR_GUIDES -> {
                 markershape.editor.layer.Layer active = ctx.layers.active();

@@ -6,6 +6,8 @@ import markershape.editor.ui.control.ColorPanel;
 import markershape.editor.ui.control.EntityListPanel;
 import markershape.editor.ui.control.FilterPanel;
 import markershape.editor.ui.control.LayerPanel;
+import markershape.editor.ui.control.ToolParamsPanel;
+import markershape.editor.ui.control.PrefabPanel;
 import markershape.editor.layer.LayerStack;
 import markershape.editor.ui.control.OriginPanel;
 import markershape.editor.ui.menu.BlurBackground;
@@ -40,6 +42,11 @@ public class EditorUI extends Panel {
     public final OriginPanel origin;
     public final ColorPanel color;
     public final LayerPanel layerPanel;
+    public final ToolParamsPanel toolParams;
+    public final PrefabPanel prefabs;
+    private Runnable onDupliAction;
+    private java.util.function.Consumer<String> onPrimitiveAction;
+    private java.util.function.Consumer<String> onPrefabAction;
     private float lastMenuR = -1f, lastMenuG = -1f, lastMenuB = -1f;
     private boolean lastTransparentUI;
     private int hudLodLevel = 0;
@@ -73,6 +80,14 @@ public class EditorUI extends Panel {
         origin = new OriginPanel(res);
         color = new ColorPanel(res);
         layerPanel = new LayerPanel(res);
+        prefabs = new PrefabPanel(res,
+            name -> { if (onPrefabAction != null) onPrefabAction.accept(name); },
+            () -> { });
+        toolParams = new ToolParamsPanel(res, null,
+            () -> { if (onDupliAction != null) onDupliAction.run(); },
+            kind -> { if (onPrimitiveAction != null) onPrimitiveAction.accept(kind); },
+            () -> { },
+            () -> { });
 
         saveBtn = new Button(res, "Sauvegarder", 0, 0, BTN_W, BTN_H, onSave);
         saveBtn.textScale = 1.1f;
@@ -80,6 +95,8 @@ public class EditorUI extends Panel {
         quitBtn.textScale = 1.1f;
         newBtn = new Button(res, "Créer", 0, 0, BTN_W, BTN_H, () -> {
             newMenu.toggle();
+            toolParams.close();
+            prefabs.close();
             toolsPal.close();
             filter.setOpen(false);
             origin.setOpen(false);
@@ -87,6 +104,8 @@ public class EditorUI extends Panel {
         newBtn.textScale = 1.1f;
         filterBtn = new Button(res, "Filtre", 0, 0, BTN_W, BTN_H, () -> {
             filter.toggle();
+            toolParams.close();
+            prefabs.close();
             newMenu.close();
             toolsPal.close();
             origin.setOpen(false);
@@ -94,6 +113,8 @@ public class EditorUI extends Panel {
         filterBtn.textScale = 1.1f;
         outilsBtn = new Button(res, "Outils", 0, 0, BTN_W, BTN_H, () -> {
             toolsPal.toggle();
+            toolParams.close();
+            prefabs.close();
             newMenu.close();
             filter.setOpen(false);
             origin.setOpen(false);
@@ -101,6 +122,8 @@ public class EditorUI extends Panel {
         outilsBtn.textScale = 1.1f;
         origineBtn = new Button(res, "Origine", 0, 0, BTN_W, BTN_H, () -> {
             origin.toggle();
+            toolParams.close();
+            prefabs.close();
             newMenu.close();
             filter.setOpen(false);
             toolsPal.close();
@@ -119,6 +142,8 @@ public class EditorUI extends Panel {
         addChild(origin);
         addChild(color);
         addChild(layerPanel);
+        addChild(toolParams);
+        addChild(prefabs);
         addChild(confirmSave);
         addChild(confirmDelete);
 
@@ -252,7 +277,25 @@ public class EditorUI extends Panel {
         toolsPal.setBtnPos(outilsBtn.x, outilsBtn.y);
         filter.setPosition(filterBtn.x, filterBtn.y);
         origin.setPosition(origineBtn.x, origineBtn.y);
+        toolParams.setBtnPos(outilsBtn.x, outilsBtn.y);
+        toolParams.setOpenPrefabs(() -> { prefabs.setOpen(true); toolParams.close(); });
+        prefabs.setBtnPos(outilsBtn.x, outilsBtn.y);
         color.setPosition(width - SIDE_R + PAD, height - color.panelHeight() - 70);
+    }
+
+    /** Sets the callbacks invoked by the tool-parameters and prefab popups. */
+    public void setToolCallbacks(Runnable onDupli,
+                                 java.util.function.Consumer<String> onPrimitive,
+                                 java.util.function.Consumer<String> onPrefab) {
+        this.onDupliAction = onDupli;
+        this.onPrimitiveAction = onPrimitive;
+        this.onPrefabAction = onPrefab;
+    }
+
+    /** Closes all floating tool popups. */
+    public void closeToolPopups() {
+        toolParams.close();
+        prefabs.close();
     }
 
     /** Shows or hides the colour picker used while placing new geometry. */
@@ -275,6 +318,8 @@ public class EditorUI extends Panel {
         if (entityList.contains(mx, my)) return true;
         if (layerPanel.contains(mx, my)) return true;
         if (color.contains(mx, my)) return true;
+        if (toolParams.contains(mx, my)) return true;
+        if (prefabs.contains(mx, my)) return true;
         return false;
     }
 

@@ -30,6 +30,8 @@ public class ToolPalette extends Panel {
     public static final int TOOL_HELP = 10;
     public static final int TOOL_GUIDE = 11;
     public static final int TOOL_CLEAR_GUIDES = 12;
+    public static final int TOOL_CENTER_AXIS = 13;
+    public static final int TOOL_PARAMS = 14;
 
     private static final String[] LABELS = {
         "Sélectionner",
@@ -37,7 +39,8 @@ public class ToolPalette extends Panel {
         "Fusionner des sommets", "Nettoyer la forme",
         "Dupliquer la sélection", "Copier", "Coller",
         "Aide raccourcis",
-        "Ligne de construction", "Effacer les lignes du calque"
+        "Ligne de construction", "Effacer les lignes du calque",
+        "Sommet centre + placement axial", "Paramètres outils (dupli/primitives)"
     };
 
     private static final String[] KEYS = {
@@ -45,7 +48,7 @@ public class ToolPalette extends Panel {
         "S", "E", "F", "N",
         "M", "K",
         "Ctrl+D", "Ctrl+C", "Ctrl+V",
-        "H", "G", ""
+        "H", "G", "", "B", "U"
     };
 
     // index of the last row of each group (a divider is drawn after it)

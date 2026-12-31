@@ -19,7 +19,7 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [x] Adapter le prototype `origin/dev:learngl/commandes/ComboTouche.java` + `Touche.java` à `markershape` (`editor/input/keys/`).
 - [x] Registre d'actions avec `combo + flagsSituation[]` requis (`KeyBindRegistry`, `ContextTouche`, `ComboTouche`, `KeyBindSystem`).
 - [x] Flags string de situation (`Situation`: `mode.draw`, `mode.face`, `mode.drag`, `mode.idle`, `axis.active`, `sel.vertex`, `sel.edge`, `placement.continu`).
-- [ ] Exemples cibles: parallèle à un axe, perpendiculaire à un axe, placement continu (base posée: `P` toggle continu en `mode.draw`; actions parallèle/perpendiculaire à brancher sur le système).
+- [x] Exemples cibles: parallèle à un axe, perpendiculaire à un axe (`Measurements.axisRelation` affiche la relation du guide), placement continu (`P` toggle continu en `mode.draw` + répétition au clic maintenu).
 - [ ] Doc touches mise à jour.
 
 ## Ticket 3 — Layers (cœur)
@@ -44,10 +44,10 @@ Ordre d'exécution proposé. Cocher `[x]` quand fait. Mettre à jour au fil de l
 - [x] Distances relatives aux références proches (sommet/milieu d'arête/origine) + relation d'axe du guide.
 
 ## Ticket 6 — Outils de modélisation
-- [ ] Sommet au centre de sélection puis placement le long d’un axe (distance).
-- [ ] Dupli-translation (direction/offset/nombre, aperçu).
-- [ ] Primitives intégrées (plan/cube/cercle/cylindre) + import prefab (.json) 32 sommets max, au curseur.
-- [ ] Placement continu.
+- [x] Sommet au centre de sélection puis placement le long d’un axe (`B`, `ShapeTools.createCenterVertexOnAxis`).
+- [x] Dupli-translation (direction/sens/pas/nombre, `U` > Appliquer, `ShapeTools.dupliTranslate`).
+- [x] Primitives intégrées (plan/cube/cercle/cylindre) + import prefab (.json) 32 sommets max, au curseur (`PrimitiveFactory`, `PrefabLoader`).
+- [x] Placement continu (`P` en mode Dessiner + clic maintenu au pas).
 
 ## Notes / décisions utilisateur
 - Workflow cible: créer forme/groupe -> transformer -> déplacer -> passer à autre layer sans modifier l’existant -> revenir/renommer/cacher/réordonner.

@@ -83,7 +83,7 @@ public class ShapeTools {
     }
 
     /** Returns the active vertex selection (multi-selection, or the single selected vertex). */
-    private TreeSet<Integer> activeVertices() {
+    public TreeSet<Integer> activeVertices() {
         TreeSet<Integer> set = new TreeSet<>(ctx.selection.multiVertices);
         if (set.isEmpty() && ctx.selection.selectedVertex >= 0) set.add(ctx.selection.selectedVertex);
         return set;
@@ -297,6 +297,7 @@ public class ShapeTools {
         ctx.selection.multiVertices.add(nB);
         ctx.selection.refreshSelectionVisual();
         ctx.renderer.rebuild();
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
         learngl.LogFile.logf("[MarkerShape] extruded edge %d", edgeId);
     }
 
@@ -355,6 +356,7 @@ public class ShapeTools {
             }
         }
         ctx.renderer.rebuild();
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
         learngl.LogFile.logf("[MarkerShape] filled loop with %d faces", added);
     }
 
@@ -380,6 +382,7 @@ public class ShapeTools {
                 added++;
             }
         }
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
         return added;
     }
 
@@ -475,6 +478,7 @@ public class ShapeTools {
         }
         ctx.renderer.rebuild();
         cancelFaceFromSelection();
+        if (ctx.ui != null) ctx.ui.recordCreateColor();
         System.out.println("[MarkerShape] face creee : " + n + " sommets, " + added + " triangles, "
             + removedEdges.size() + " arete(s) remplacee(s)");
         return added;
@@ -635,6 +639,88 @@ public class ShapeTools {
         ctx.selection.selectDuplicateVertices(newIds);
         ctx.renderer.rebuild();
         learngl.LogFile.logf("[MarkerShape] pasted %d vertices", newIds.size());
+    }
+
+    /**
+     * Duplicates the selected vertices (and their internal edges/faces) count times
+     * along (dx,dy,dz). The original selection stays unchanged.
+     */
+    public void dupliTranslate(java.util.Collection<Integer> selectionIds,
+                               float dx, float dy, float dz, int count) {
+        ShapeData data = ctx.renderer.getShapeData();
+        if (data == null || selectionIds == null || selectionIds.isEmpty() || count < 1) return;
+        ctx.undoredo.snapshot(data);
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        float r = cfg.getFloat("createColorR"), g = cfg.getFloat("createColorG"), b = cfg.getFloat("createColorB");
+        List<Integer> allNew = new ArrayList<>();
+        for (int step = 1; step <= count; step++) {
+            float ox = dx * step, oy = dy * step, oz = dz * step;
+            HashMap<Integer, Integer> map = new HashMap<>();
+            for (int id : selectionIds) {
+                Vertex v = data.vertices.get(id);
+                if (v == null) continue;
+                int nid = nextVertexId(data);
+                data.addVertex(new Vertex(nid, v.x + ox, v.y + oy, v.z + oz, r, g, b));
+                map.put(id, nid);
+                allNew.add(nid);
+            }
+            List<Edge> newEdges = new ArrayList<>();
+            for (Edge e : data.edges.values()) {
+                Integer na = map.get(e.a), nb = map.get(e.b);
+                if (na != null && nb != null && !na.equals(nb)) {
+                    Edge ne = e.copy();
+                    ne.id = nextEdgeId(data);
+                    ne.a = na; ne.b = nb;
+                    newEdges.add(ne);
+                }
+            }
+            for (Edge ne : newEdges) data.addEdge(ne);
+            for (Face f : data.faces.toArray(new Face[0])) {
+                Integer fa = map.get(f.a), fb = map.get(f.b), fc = map.get(f.c);
+                if (fa != null && fb != null && fc != null) {
+                    data.faces.add(new Face(fa, fb, fc, r, g, b));
+                }
+            }
+        }
+        ctx.selection.selectDuplicateVertices(allNew);
+        ctx.renderer.rebuild();
+        learngl.LogFile.logf("[MarkerShape] dupli-translate %d x %d vertices", count, allNew.size() / Math.max(1, count));
+    }
+
+    /** Creates a vertex at the centroid of the selection, selects it and starts axial placement. */
+    public void createCenterVertexOnAxis() {
+        ShapeData data = ctx.renderer.getShapeData();
+        if (data == null) return;
+        TreeSet<Integer> verts = activeVertices();
+        if (verts.isEmpty()) {
+            for (int id : data.vertices.keySet()) verts.add(id);
+        }
+        if (verts.isEmpty()) return;
+        float cx = 0f, cy = 0f, cz = 0f;
+        int n = 0;
+        for (int id : verts) {
+            Vertex v = data.vertices.get(id);
+            if (v == null) continue;
+            cx += v.x; cy += v.y; cz += v.z; n++;
+        }
+        if (n == 0) return;
+        cx /= n; cy /= n; cz /= n;
+        ctx.undoredo.snapshot(data);
+        int newId = nextVertexId(data);
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        data.addVertex(new Vertex(newId, cx, cy, cz,
+            cfg.getFloat("createColorR"), cfg.getFloat("createColorG"), cfg.getFloat("createColorB")));
+        ctx.selection.selectVertex(newId);
+        ctx.renderer.rebuild();
+        ctx.exitModes();
+        ctx.creatingVertex = true;
+        ctx.chainLocked = true;
+        ctx.chainStep = 1;
+        ctx.edgeFirstVertex = newId;
+        if ((ctx.axisMask & 7) == 0) ctx.axisMask = 1;
+        ctx.ui.setActiveMode(0);
+        learngl.LogFile.logf("[MarkerShape] center vertex %d at (%.3f, %.3f, %.3f), axisMask=%d",
+            newId, cx, cy, cz, ctx.axisMask);
     }
 
     /** Removes orphan vertices / isolated dangling edges / invalid faces. Returns a report. */

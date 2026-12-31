@@ -15,6 +15,7 @@ public class Context {
     public final SelectionManager selection;
     public final PickUtils pick;
     public final LayerStack layers = new LayerStack();
+    public final markershape.editor.tool.ToolSettings toolSettings = new markershape.editor.tool.ToolSettings();
 
     public long window;
     public int windowWidth, windowHeight;
