@@ -167,7 +167,7 @@ d'arêtes doit devenir gestuelle, et toute modification rester accessible en 1-2
       de la copie)
 - [x] Weld/fusion : sélection de 2+ sommets → touche M → fusion en position
       moyenne (couleur moyennée) avec réunion des arêtes / retrait des loops
-- [ ] Snap/déplacement en chaque point du drag : afficher les coordonnées live dans
+- [x] Snap/déplacement en chaque point du drag : afficher les coordonnées live dans
       l'overlay pendant le drag (pas seulement au release)
 - [x] Coordonnées live dans l'overlay PENDANT le drag (rendu temps réel)
 - [x] Le grab direct (G) est supprimé : le drag de sommet + `Tab` (pendant le
@@ -274,9 +274,9 @@ mode édition — ces sous-item sont abandonnés car le vecteur est un simple re
 visuel fixe, et les formes partagent toutes la même orientation)
 
 ### Affichages & diagnostics (long terme, réutiliser le moteur)
-- [ ] Afficher la taille de la shape (largeur/hauteur/profondeur de la `ShapeData`)
-- [ ] Afficher le centre (marqueur au centre de la bounding box)
-- [ ] Afficher les vecteurs (triad position, normales des faces, bbox wireframe)
+- [x] Afficher la taille de la shape (largeur/hauteur/profondeur de la `ShapeData`)
+- [x] Afficher le centre (marqueur au centre de la bounding box)
+- [x] Afficher les vecteurs (triad position, normales des faces, bbox wireframe)
 - [ ] Vue « première personne » : prévisualiser la shape comme vue du joueur en
       réutilisant `learngl.camera.Camera` + `CameraPhysics` + `GestionnaireVue`
       (mêmes patterns que `PlayingState` : déplacement ZQSD + souris libre)

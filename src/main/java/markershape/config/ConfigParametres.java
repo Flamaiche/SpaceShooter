@@ -179,6 +179,7 @@ public class ConfigParametres {
         grille.params.add(param("floorAlpha", "Opacité du sol", "float", 0f, 0.6f, 0.02f));
         grille.params.add(param("unitBase", "Unité de base (spd)", "float", 256f, 4096f, 64f));
         grille.params.add(param("unitStep", "Pas de grille (spd)", "float", 64f, 512f, 64f));
+        grille.params.add(param("subStep", "Sous-pas précision (spd)", "float", 64f, 1024f, 64f));
         cats.add(grille);
 
         Categorie camera = new Categorie();

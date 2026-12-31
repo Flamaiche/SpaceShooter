@@ -30,6 +30,13 @@ public final class Measurements {
         return step > 0f ? step : STEP;
     }
 
+    /** @return configured precision sub-step in editor units (defaults to 64). */
+    public static float subStepUnits() {
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        float step = cfg.getFloat("subStep");
+        return step > 0f ? step : STEP;
+    }
+
     /** @return configured base unit (defaults to 1024). */
     public static float baseUnit() {
         markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();

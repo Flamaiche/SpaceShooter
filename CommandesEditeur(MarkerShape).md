@@ -227,3 +227,18 @@ Fichier : `data/markershape/config/parametres.json`
 | **Placement continu** | **P** en mode Dessiner, puis clic maintenu | Pose/relie des sommets au pas tant que le clic est maintenu |
 | **Contrainte contextuelle** | **1/2/3** (parallèle à X/Y/Z), **8/9/0** (perpendiculaire à X/Y/Z = plan YZ/XZ/XY) | Liaisons `ContextTouche` actives uniquement en `mode.draw` (flags de situation) |
 
+
+
+## v3 — Noyau 1024 spd, calques avancés et outils 3D
+- **Unité `spd` (space dimension)** : base **1024 spd**, pas de grille et sous-pas multiples de **64 spd**, configurables dans `Filtre` et `Paramètres`. Toutes les mesures, coordonnées, tailles de primitives/prefabs et la barre d'état sont exprimées en `spd`.
+- **Sol et grille** : plan de référence coloré-transparent (Y=0) avec toggle indépendant `Sol`, `Grille` et axes X/Y/Z ; grille alignée sur le pas `spd`.
+- **Barre d'état bas** : mode, calque actif, contrainte axe/plan, cible de snap (`Sommet`/`Milieu`/`Centre`/`Grille`), sélection, unité et coordonnées curseur en `spd`.
+- **Calques** : ajouter/supprimer/renommer/réordonner/dupliquer, copier/coller, fusionner, déplacer d'un pas ; undo/redo couvre désormais **tout le stack de calques** (géométrie, guides, opérations de layer).
+- **Aimantation étendue** : sommets, milieux d'arêtes, centres de faces et points de grille, avec marqueur visuel et guides d'alignement X/Y/Z.
+- **Symétrie / Miroir** (`U`) : `X`, `Y`, `Z` ou `Centre`, avec option `Souder` les sommets proches du plan.
+- **Blueprint** (`J`) : clone filaire de la sélection (ou du calque) qui suit le curseur au pas `spd`, clic pour estamper, `Échap` pour quitter.
+- **Prefabs** (`U` → `Importer un prefab`) : importer un `.json` ≤ 32 sommets au curseur, ou `[+] Sauvegarder la sélection` dans `data/markershape/prefabs/`.
+- **Création gestuelle** : en mode `Dessiner`, clic-glisser depuis le vide pose un sommet au relâchement (aperçu + snap).
+- **Sélection multiple & Clean** : panneau de sélection avec cases à cocher ; `K` fusionne aussi les sommets frères en double à la même position.
+- **Diagnostics** (`Filtre` → `Diagnostics (bbox/centre)`) : bbox wireframe, marqueur centre, triad RGB, taille et centre en `spd`.
+- **Export jeu** : bouton `Exporter jeu` → forme fusionnée aplatie (sans calques ni guides) dans `data/markershape/exports/` ; la sauvegarde éditeur conserve les calques et est versionnée (`formatVersion: 2`).

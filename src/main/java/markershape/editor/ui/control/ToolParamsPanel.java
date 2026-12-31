@@ -89,8 +89,8 @@ public final class ToolParamsPanel extends Panel {
             if (hit(lx, 188, 250)) { firePrimitive("cylinder"); return true; }
         }
         if (ly >= 172 && ly < 192) {
-            if (hit(lx, 8, 38)) { settings.primitiveSizeUnits = Math.max(Measurements.STEP, settings.primitiveSizeUnits - Measurements.STEP); return true; }
-            if (hit(lx, 140, 186)) { settings.primitiveSizeUnits += Measurements.STEP; return true; }
+            if (hit(lx, 8, 38)) { settings.primitiveSizeUnits = Math.max(Measurements.subStepUnits(), settings.primitiveSizeUnits - Measurements.subStepUnits()); return true; }
+            if (hit(lx, 140, 186)) { settings.primitiveSizeUnits += Measurements.subStepUnits(); return true; }
         }
         if (ly >= 200 && ly < 224 && hit(lx, 8, 250)) {
             if (onPrefabs != null) onPrefabs.run();
