@@ -767,13 +767,14 @@ public class ShapeTools {
         faceUtils.cleanupFaces(data);
         int facesRemoved = facesBefore - data.faces.size();
 
+        int welded = weldDuplicatePositions(data);
         int dupPos = countDuplicatePositions(data);
 
         ctx.selection.reset();
         ctx.renderer.rebuild();
         String report = String.format(
-            "Clean: %d sommets orphelins, %d aretes isolees, %d faces invalides, %d doublons de position",
-            orphans, isolated, facesRemoved, dupPos);
+            "Clean: %d sommets orphelins, %d aretes isolees, %d faces invalides, %d sommets doubles fusionnes, %d doublons restants",
+            orphans, isolated, facesRemoved, welded, dupPos);
         learngl.LogFile.logf("[MarkerShape] %s", report);
         return report;
     }
@@ -786,6 +787,56 @@ public class ShapeTools {
         }
         for (int id : remove) data.removeVertex(id);
         return remove.size();
+    }
+
+    /** Merges coincident sibling vertices, redirecting edges and faces to the lowest id. */
+    private int weldDuplicatePositions(ShapeData data) {
+        java.util.HashMap<String, List<Integer>> groups = new java.util.HashMap<>();
+        for (Vertex v : data.vertices.values()) {
+            String key = Math.round(v.x * 1e4f) + ":" + Math.round(v.y * 1e4f) + ":" + Math.round(v.z * 1e4f);
+            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(v.id);
+        }
+        int welded = 0;
+        for (List<Integer> ids : groups.values()) {
+            if (ids.size() < 2) continue;
+            ids.sort(Integer::compareTo);
+            int target = ids.getFirst();
+            for (int i = 1; i < ids.size(); i++) {
+                int victim = ids.get(i);
+                List<Integer> incident = new ArrayList<>(data.vertices.get(victim).edgeIds);
+                for (int eid : incident) {
+                    Edge e = data.edges.get(eid);
+                    if (e == null) continue;
+                    int a = e.a == victim ? target : e.a;
+                    int b = e.b == victim ? target : e.b;
+                    if (a == b || hasEdgeExcluding(data, a, b, eid)) {
+                        data.removeEdge(eid);
+                    } else {
+                        data.vertices.get(victim).edgeIds.remove(eid);
+                        Vertex tv = data.vertices.get(target);
+                        if (tv != null) tv.edgeIds.add(eid);
+                        e.a = a; e.b = b;
+                    }
+                }
+                for (Face f : new ArrayList<>(data.faces)) {
+                    if (f.a == victim) f.a = target;
+                    if (f.b == victim) f.b = target;
+                    if (f.c == victim) f.c = target;
+                    if (f.a == f.b || f.b == f.c || f.a == f.c) data.faces.remove(f);
+                }
+                data.removeVertex(victim);
+                welded++;
+            }
+        }
+        return welded;
+    }
+
+    private boolean hasEdgeExcluding(ShapeData d, int a, int b, int exclude) {
+        for (Edge e : d.edges.values()) {
+            if (e.id == exclude) continue;
+            if ((e.a == a && e.b == b) || (e.a == b && e.b == a)) return true;
+        }
+        return false;
     }
 
     /** Counts pairs of distinct vertices that share the same position. */
