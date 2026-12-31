@@ -144,6 +144,11 @@ public class ConfigParametres {
         cp.valeurs.addProperty("orbitSpeed", 2.0);
         cp.valeurs.addProperty("frontYaw", 0f);
         cp.valeurs.addProperty("frontPitch", 0f);
+        cp.valeurs.addProperty("unitBase", 1024f);
+        cp.valeurs.addProperty("unitStep", 64f);
+        cp.valeurs.addProperty("subStep", 64f);
+        cp.valeurs.addProperty("floorVisible", true);
+        cp.valeurs.addProperty("floorAlpha", 0.12f);
         cp.categories = defaultCategories();
         return cp;
     }
@@ -170,6 +175,10 @@ public class ConfigParametres {
         grille.params.add(param("axisX", "Afficher l'axe X", "bool", 0, 0, 0));
         grille.params.add(param("axisY", "Afficher l'axe Y", "bool", 0, 0, 0));
         grille.params.add(param("axisZ", "Afficher l'axe Z", "bool", 0, 0, 0));
+        grille.params.add(param("floorVisible", "Afficher le sol", "bool", 0, 0, 0));
+        grille.params.add(param("floorAlpha", "Opacité du sol", "float", 0f, 0.6f, 0.02f));
+        grille.params.add(param("unitBase", "Unité de base (u)", "float", 256f, 4096f, 64f));
+        grille.params.add(param("unitStep", "Pas de grille (u)", "float", 64f, 512f, 64f));
         cats.add(grille);
 
         Categorie camera = new Categorie();

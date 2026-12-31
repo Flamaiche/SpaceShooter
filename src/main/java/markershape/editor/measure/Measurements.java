@@ -16,9 +16,36 @@ public final class Measurements {
 
     private Measurements() {}
 
-    /** Rounds a world coordinate to editor units (multiples of 64). */
+    /** @return configured units per world unit (defaults to 64). */
+    public static float unitsPerWorld() {
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        float step = cfg.getFloat("unitStep");
+        return step > 0f ? step : UNITS_PER_WORLD;
+    }
+
+    /** @return configured grid step in editor units (defaults to 64). */
+    public static float stepUnits() {
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        float step = cfg.getFloat("unitStep");
+        return step > 0f ? step : STEP;
+    }
+
+    /** @return configured base unit (defaults to 1024). */
+    public static float baseUnit() {
+        markershape.config.ConfigParametres cfg = markershape.config.ConfigParametres.get();
+        float base = cfg.getFloat("unitBase");
+        return base > 0f ? base : BASE_UNIT;
+    }
+
+    /** Rounds a world coordinate to editor units (multiples of the configured step). */
     public static long toUnits(float world) {
-        return Math.round(world * UNITS_PER_WORLD / STEP) * (long) STEP;
+        float step = stepUnits();
+        return Math.round(world * unitsPerWorld() / step) * (long) step;
+    }
+
+    /** Converts editor units to world units. */
+    public static float toWorld(float units) {
+        return units / unitsPerWorld();
     }
 
     /** Formats a coordinate/delta triple in editor units. */
@@ -28,7 +55,7 @@ public final class Measurements {
 
     /** Formats a distance in editor units. */
     public static String dist(float world) {
-        return String.format("%d u", Math.round(world * UNITS_PER_WORLD / STEP) * (long) STEP);
+        return String.format("%d u", toUnits(world));
     }
 
     /**
@@ -45,7 +72,7 @@ public final class Measurements {
 
         Vector3f cursor = ctx.isInMode() ? ctx.resolvePlacement(mx, my) : ctx.pick.getClickWorldPos(mx, my);
         if (cursor == null) cursor = new Vector3f();
-        out.add("MESURES  (base " + (long) BASE_UNIT + " u | pas " + (long) STEP + " u)");
+        out.add("MESURES  (base " + (long) baseUnit() + " u | pas " + (long) stepUnits() + " u)");
         out.add("Curseur  " + fmt(cursor.x, cursor.y, cursor.z));
 
         ShapeData data = ctx.renderer.getShapeData();
