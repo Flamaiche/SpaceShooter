@@ -13,10 +13,10 @@ import markershape.editor.ui.menu.BlurBackground;
 public class FilterPanel extends Panel {
     private boolean filterOpen;
 
-    public String[] filterLabels = {"Faces", "Arêtes", "Sommets", "Axe X", "Axe Y", "Axe Z", "Aimanter aux sommets", "Flèche de direction", "Sol (plan de référence)", "Grille"};
+    public String[] filterLabels = {"Faces", "Arêtes", "Sommets", "Axe X", "Axe Y", "Axe Z", "Aimanter aux sommets", "Flèche de direction", "Sol (plan de référence)", "Grille", "Diagnostics (bbox/centre)"};
     public boolean[] filterValues = {true, true, true, true, true, true, false, true,
         ConfigParametres.get().getBool("floorVisible"),
-        ConfigParametres.get().getBool("gridVisible")};
+        ConfigParametres.get().getBool("gridVisible"), false};
 
     public String[] sliderLabels = {"Taille des points", "Épaisseur des lignes", "Opacité des faces", "Pas de la grille (spd)"};
     public float[] sliderValues = {5f, 3f, 1f, Measurements.stepUnits()};
@@ -195,6 +195,8 @@ public class FilterPanel extends Panel {
     public boolean isFloorVisible() { return filterValues[8]; }
     /** Shows/hides the reference floor. */
     public void setFloorVisible(boolean v) { filterValues[8] = v; }
+    /** @return true if diagnostics are shown. */
+    public boolean isDiagnosticsVisible() { return filterValues[10]; }
     /** @return true if the grid is shown. */
     public boolean isGridVisible() { return filterValues[9]; }
     /** Shows/hides the grid. */

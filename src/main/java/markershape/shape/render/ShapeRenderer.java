@@ -40,6 +40,7 @@ public class ShapeRenderer {
     private final CrosshairRenderer crosshairRenderer = new CrosshairRenderer();
     private final GhostPointRenderer ghostPointRenderer = new GhostPointRenderer();
     private final FrontArrowRenderer frontArrowRenderer = new FrontArrowRenderer();
+    private final DiagnosticsRenderer diagnosticsRenderer = new DiagnosticsRenderer();
     public final ShadowRenderer shadow = new ShadowRenderer();
     private final GridRenderer grid = new GridRenderer();
     private final ConstructionLineRenderer constructionLines = new ConstructionLineRenderer();
@@ -148,6 +149,7 @@ public class ShapeRenderer {
         crosshairRenderer.cleanup();
         ghostPointRenderer.cleanup();
         frontArrowRenderer.cleanup();
+        diagnosticsRenderer.cleanup();
     }
 
     /** Stores the full face list and computes the mesh center once. */
@@ -499,6 +501,7 @@ public class ShapeRenderer {
             crosshairRenderer.render(shader, shapeData, view, projection, screenW, screenH);
             ghostPointRenderer.render(shader, shapeData, view, projection, screenW, screenH);
             frontArrowRenderer.render(shader, shapeData, view, projection, screenW, screenH);
+            diagnosticsRenderer.render(view, projection, screenH, shapeData);
 
             // Orbit pivot marker: small fixed-size 2D crosshair (like a game crosshair)
             if (pivotMarkerVisible) {
@@ -523,6 +526,10 @@ public class ShapeRenderer {
     public void setFloorVisible(boolean v) { grid.setFloorVisible(v); }
     /** Sets the floor tint intensity. */
     public void setFloorAlpha(float v) { grid.setFloorAlpha(v); }
+    /** Shows or hides the diagnostics overlay (bbox, centre, triad). */
+    public void setDiagnosticsVisible(boolean v) { diagnosticsRenderer.setVisible(v); }
+    /** Marks the diagnostics and construction geometry dirty. */
+    public void rebuildDiagnostics() { diagnosticsRenderer.rebuild(); }
     /** Sets transient axis-alignment guides. */
     public void setAlignmentLines(java.util.List<markershape.editor.layer.ConstructionLine> lines) {
         constructionLines.setAlignmentLines(lines);

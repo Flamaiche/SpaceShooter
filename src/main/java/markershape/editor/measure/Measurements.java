@@ -83,6 +83,18 @@ public final class Measurements {
         }
         Vector3f origin = new Vector3f();
         out.add("Origine  d=" + dist(cursor.distance(origin)));
+        if (data != null && !data.vertices.isEmpty()) {
+            float minX = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY;
+            float minY = Float.POSITIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+            float minZ = Float.POSITIVE_INFINITY, maxZ = Float.NEGATIVE_INFINITY;
+            for (Vertex v : data.vertices.values()) {
+                minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+                minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+                minZ = Math.min(minZ, v.z); maxZ = Math.max(maxZ, v.z);
+            }
+            out.add("Taille  " + dist(maxX - minX) + " x " + dist(maxY - minY) + " x " + dist(maxZ - minZ));
+            out.add("Centre  " + fmt((minX + maxX) * 0.5f, (minY + maxY) * 0.5f, (minZ + maxZ) * 0.5f));
+        }
 
         if (ctx.creatingGuide && ctx.guideFirst != null) {
             Vector3f a = ctx.guideFirst;
