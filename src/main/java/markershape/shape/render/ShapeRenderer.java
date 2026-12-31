@@ -523,6 +523,12 @@ public class ShapeRenderer {
     public void setFloorVisible(boolean v) { grid.setFloorVisible(v); }
     /** Sets the floor tint intensity. */
     public void setFloorAlpha(float v) { grid.setFloorAlpha(v); }
+    /** Sets transient axis-alignment guides. */
+    public void setAlignmentLines(java.util.List<markershape.editor.layer.ConstructionLine> lines) {
+        constructionLines.setAlignmentLines(lines);
+    }
+    /** Sets the magnetic snap target marker. */
+    public void setSnapPoint(org.joml.Vector3f p) { constructionLines.setSnapPoint(p); }
     /** Shows/hides the grid. */
     public void setGridVisible(boolean v) { grid.setGridVisible(v); }
     /** Shows/hides the local grid for the active axis/plane constraint. */

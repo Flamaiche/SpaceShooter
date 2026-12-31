@@ -162,4 +162,36 @@ public final class Measurements {
         if (d0 < bestD) { bestD = d0; best = new Vector3f(); }
         return best;
     }
+
+    /** @return the vertex position captured by the magnet, or null. */
+    public static org.joml.Vector3f snapTarget(markershape.editor.Context ctx, float mx, float my) {
+        if (ctx.ui == null || !ctx.ui.isMagnetEnabled()) return null;
+        markershape.shape.Vertex v = ctx.pick.findVertexNearCursor(mx, my, ctx.ui.getMagnetRadius());
+        return v == null ? null : new org.joml.Vector3f(v.x, v.y, v.z);
+    }
+
+    /** Builds short alignment guide segments when the cursor shares a coordinate with the reference. */
+    public static java.util.List<markershape.editor.layer.ConstructionLine> alignmentLines(
+            markershape.editor.Context ctx, org.joml.Vector3f cursor) {
+        java.util.List<markershape.editor.layer.ConstructionLine> out = new java.util.ArrayList<>();
+        if (cursor == null) return out;
+        org.joml.Vector3f ref = ctx.axisRef();
+        float tol = Math.max(0.02f, toWorld(stepUnits()) * 0.08f);
+        if (Math.abs(cursor.x - ref.x) < tol
+            && (Math.abs(cursor.y - ref.y) > tol || Math.abs(cursor.z - ref.z) > tol)) {
+            out.add(new markershape.editor.layer.ConstructionLine(
+                ref.x, cursor.y, cursor.z, cursor.x, cursor.y, cursor.z));
+        }
+        if (Math.abs(cursor.y - ref.y) < tol
+            && (Math.abs(cursor.x - ref.x) > tol || Math.abs(cursor.z - ref.z) > tol)) {
+            out.add(new markershape.editor.layer.ConstructionLine(
+                cursor.x, ref.y, cursor.z, cursor.x, cursor.y, cursor.z));
+        }
+        if (Math.abs(cursor.z - ref.z) < tol
+            && (Math.abs(cursor.x - ref.x) > tol || Math.abs(cursor.y - ref.y) > tol)) {
+            out.add(new markershape.editor.layer.ConstructionLine(
+                cursor.x, cursor.y, ref.z, cursor.x, cursor.y, cursor.z));
+        }
+        return out;
+    }
 }

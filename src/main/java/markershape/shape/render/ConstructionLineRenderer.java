@@ -15,7 +15,9 @@ public final class ConstructionLineRenderer {
     private final TriShape tri = new TriShape();
     private final Vector3f thick = new Vector3f();
     private List<ConstructionLine> lines;
+    private List<ConstructionLine> alignment;
     private ConstructionLine preview;
+    private Vector3f snapPoint;
     private Matrix4f lastView;
     private boolean dirty = true;
 
@@ -28,6 +30,20 @@ public final class ConstructionLineRenderer {
     /** Sets an in-progress preview line (from the first point to the cursor), or null. */
     public void setPreview(ConstructionLine preview) {
         this.preview = preview;
+        dirty = true;
+    }
+
+    /** Sets transient axis-alignment guide segments. */
+    public void setAlignmentLines(List<ConstructionLine> lines) {
+        this.alignment = lines;
+        dirty = true;
+    }
+
+    /** Sets the magnetic snap target marker, or null. */
+    public void setSnapPoint(Vector3f p) {
+        if (p == null) snapPoint = null;
+        else if (snapPoint == null) snapPoint = new Vector3f(p);
+        else snapPoint.set(p);
         dirty = true;
     }
 
@@ -52,13 +68,23 @@ public final class ConstructionLineRenderer {
         if (lines != null) {
             for (ConstructionLine l : lines) segment(b, cam, l, LINE_PIXELS, R, G, B);
         }
+        if (alignment != null) {
+            for (ConstructionLine l : alignment) segment(b, cam, l, 1.2f, 0.35f, 0.85f, 1f);
+        }
         if (preview != null) segment(b, cam, preview, PREVIEW_PIXELS, 0.45f, 0.95f, 0.55f);
+        if (snapPoint != null) {
+            float h = halfPx(cam, snapPoint.x, snapPoint.y, snapPoint.z, 5f);
+            b.pquad(snapPoint.x, snapPoint.y, snapPoint.z,
+                cam.right.x, cam.right.y, cam.right.z,
+                cam.up.x, cam.up.y, cam.up.z, h, 1f, 0.9f, 0.25f);
+        }
         tri.rebuild(b.isEmpty() ? null : b.toFloats());
     }
 
     /** Renders the guides, rebuilding geometry when the view or lines changed. */
     public void render(Matrix4f view, Matrix4f projection, int screenW, int screenH) {
-        if ((lines == null || lines.isEmpty()) && preview == null) {
+        if ((lines == null || lines.isEmpty())
+            && (alignment == null || alignment.isEmpty()) && preview == null && snapPoint == null) {
             if (tri.hasGeometry()) { tri.release(); lastView = null; dirty = true; }
             return;
         }

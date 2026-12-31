@@ -321,6 +321,10 @@ private float[] bounds(markershape.shape.ShapeData data) {
             editorUI.modeStatus = "";
         }
 
+        org.joml.Vector3f cur = cursorWorld();
+        renderer.setAlignmentLines(markershape.editor.measure.Measurements.alignmentLines(ctx, cur));
+        renderer.setSnapPoint(markershape.editor.measure.Measurements.snapTarget(
+            ctx, input.getMouseX(), input.getMouseY()));
         editorUI.setStatusLine(buildStatusLine(inDraw));
         editorUI.setMeasureLines(markershape.editor.measure.Measurements.lines(
             ctx, input.getMouseX(), input.getMouseY()));
